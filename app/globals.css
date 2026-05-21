@@ -12,15 +12,148 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================================
+   CHỈ ÁP DỤNG CHO LOGIN & REGISTER (AUTH SCOPE)
+   ============================================================ */
+
+.auth-scope {
+  min-height: 100vh;
+  background: #0d091b;
+}
+
+/* Trạng thái bình thường của Input */
+.auth-scope .ant-input-affix-wrapper {
+  background-color: #3e3a4d !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important; /* Viền mờ mặc định */
+  transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1) !important;
+}
+
+/* --- HIỆU ỨNG KHI HOVER & CLICK (FOCUS) --- */
+.auth-scope .ant-input-affix-wrapper:hover {
+  background-color: #444054 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.auth-scope .ant-input-affix-wrapper-focused,
+.auth-scope .ant-input-affix-wrapper:focus {
+  background-color: #4a4659 !important; /* Nền sáng hơn một chút khi nhập */
+
+  /* Viền phát sáng màu hồng neon trùng tông với nút bấm */
+  border: 1px solid rgba(255, 64, 112, 0.6) !important;
+
+  /* Hiệu ứng Glow (đổ bóng phát sáng) */
+  box-shadow: 0 0 10px rgba(255, 64, 112, 0.25) !important;
+}
+
+/* Đổi màu icon khi đang Focus để tăng tính chuyên nghiệp */
+.auth-scope .ant-input-affix-wrapper-focused .ant-input-prefix,
+.auth-scope .ant-input-affix-wrapper-focused .ant-input-password-icon {
+  color: #ff4070 !important; /* Icon User/Lock chuyển sang màu hồng khi click vào */
+  transition: color 0.3s ease;
+}
+
+/* Chỉnh màu chữ và placeholder */
+.auth-scope input {
+  color: white !important;
+  background: transparent !important;
+}
+
+.auth-scope input::placeholder {
+  color: #9ca3af !important;
+}
+
+/* Nút bấm Log in */
+.auth-scope .ant-btn-primary {
+  background-color: #ff4070 !important;
+  box-shadow: 0 4px 15px rgba(255, 64, 112, 0.4) !important;
+  border: none !important;
+  transition: all 0.3s ease !important;
+}
+
+.auth-scope .ant-btn-primary:hover {
+  background-color: #ff5a8a !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 64, 112, 0.6) !important;
+}
+
+/* Tìm đến đoạn Xử lý Autofill trong globals.css và thay bằng đoạn này */
+
+.auth-scope input:-webkit-autofill,
+.auth-scope input:-webkit-autofill:hover,
+.auth-scope input:-webkit-autofill:focus,
+.auth-scope input:-webkit-autofill:active {
+  /* Ép màu chữ trắng */
+  -webkit-text-fill-color: white !important;
+
+  /* Sử dụng box-shadow để đè màu nền trình duyệt.
+     Mã màu #3e3a4d khớp với màu nền input bình thường của bạn */
+  -webkit-box-shadow: 0 0 0px 1000px #3e3a4d inset !important;
+
+  /* Đảm bảo font chữ không bị thay đổi khi autofill */
+  font-family: var(--font-geist-sans), Arial, sans-serif !important;
+
+  /* Tạo độ trễ để trình duyệt không tự đổi lại màu */
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Fix lỗi icon password bị biến mất hoặc đổi màu khi autofill */
+.auth-scope .ant-input-password-icon {
+  z-index: 1;
+  position: relative;
+}
+
+/* Fix lỗi nền của wrapper (Antd bọc ngoài input) bị lộ màu trắng/xanh của trình duyệt */
+.auth-scope .ant-input-affix-wrapper:-webkit-autofill {
+  background-color: #3e3a4d !important;
+}
+.auth-scope input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px #4a4659 inset, 0 0 10px rgba(255, 64, 112, 0.25) !important;
+}
+/*5.5.2026 --- stock-thi-truong*/
+/* Ant Design Dark Mode Customization */
+.ant-table {
+  background: transparent !important;
+  color: #94a3b8 !important;
+}
+
+.ant-table-thead > tr > th {
+  background: transparent !important;
+  color: #64748b !important;
+  border-bottom: 1px solid #1e293b !important;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid #1e293b !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: #1e293b !important;
+}
+
+.ant-pagination-item-active {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+.ant-pagination-item-active a {
+  color: white !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 10px;
 }
