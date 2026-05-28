@@ -1,26 +1,213 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b111e;
+  --foreground: #f1f5f9;
 }
 
-@theme inline {
+/* Khai báo chuẩn cấu trúc Variable của Tailwind CSS v4 */
+@theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 0;
+}
+
+/* Thanh cuộn (Scrollbar) chuẩn Bloomberg Terminal */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0b111e;
+}
+
+/* ============================================================
+   CHỈ ÁP DỤNG CHO LOGIN & REGISTER (AUTH SCOPE)
+   ============================================================ */
+.auth-scope {
+  min-height: 100vh;
+  background: #0d091b;
+}
+
+.auth-scope .ant-input-affix-wrapper {
+  background-color: #3e3a4d !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1) !important;
+}
+
+.auth-scope .ant-input-affix-wrapper:hover {
+  background-color: #444054 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.auth-scope .ant-input-affix-wrapper-focused,
+.auth-scope .ant-input-affix-wrapper:focus {
+  background-color: #4a4659 !important;
+  border: 1px solid rgba(255, 64, 112, 0.6) !important;
+  box-shadow: 0 0 10px rgba(255, 64, 112, 0.25) !important;
+}
+
+.auth-scope .ant-input-affix-wrapper-focused .ant-input-prefix,
+.auth-scope .ant-input-affix-wrapper-focused .ant-input-password-icon {
+  color: #ff4070 !important;
+  transition: color 0.3s ease;
+}
+
+.auth-scope input {
+  color: white !important;
+  background: transparent !important;
+}
+
+.auth-scope input::placeholder {
+  color: #9ca3af !important;
+}
+
+.auth-scope .ant-btn-primary {
+  background-color: #ff4070 !important;
+  box-shadow: 0 4px 15px rgba(255, 64, 112, 0.4) !important;
+  border: none !important;
+  transition: all 0.3s ease !important;
+}
+
+.auth-scope .ant-btn-primary:hover {
+  background-color: #ff5a8a !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 64, 112, 0.6) !important;
+}
+
+.auth-scope input:-webkit-autofill,
+.auth-scope input:-webkit-autofill:hover,
+.auth-scope input:-webkit-autofill:focus,
+.auth-scope input:-webkit-autofill:active {
+  -webkit-text-fill-color: white !important;
+  -webkit-box-shadow: 0 0 0px 1000px #3e3a4d inset !important;
+  font-family: var(--font-geist-sans), Arial, sans-serif !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.auth-scope .ant-input-password-icon {
+  z-index: 1;
+  position: relative;
+}
+
+.auth-scope .ant-input-affix-wrapper:-webkit-autofill {
+  background-color: #3e3a4d !important;
+}
+.auth-scope input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px #4a4659 inset, 0 0 10px rgba(255, 64, 112, 0.25) !important;
+}
+
+/* ============================================================
+   CUSTOM ĐÈ TOÀN BỘ TABLE SỔ LỆNH (BLOOMBERG DARK THEME)
+   ============================================================ */
+
+/* Khung bọc ngoài cùng: Ép nền trong suốt và xóa bỏ hoàn toàn border bọc ngoài của AntD */
+.custom-bloomberg-table .ant-table-wrapper,
+.custom-bloomberg-table .ant-table-container,
+.custom-bloomberg-table .ant-table {
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+/* Tiêu đề cột (Header) */
+.custom-bloomberg-table .ant-table-thead > tr > th {
+  /*background: transparent !important;*/
+  /*color: #64748b !important;*/
+  color: #dddd !important;
+  font-size: 14px !important; /* Header giữ 12px chuẩn */
+  font-weight: 500 !important;
+  border-bottom: 1px solid #1f2937 !important;
+  padding: 10px 8px !important;
+  background: rgba(48, 64, 86, 0.4) !important;
+}
+
+/* Các dòng dữ liệu (Rows Data) - Cập nhật giảm cỡ chữ xuống 11px hoặc 11.5px */
+.custom-bloomberg-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid rgba(31, 41, 55, 0.4) !important;
+  padding: 10px 8px !important;
+  background: transparent !important;
+  font-size: 12px !important; /* Hạ nhỏ hơn header như bạn mong muốn */
+  color: #cbd5e1 !important;
+}
+
+/* XÓA BỎ ĐƯỜNG KẺ DỌC GIỮA CÁC THỂ HEADER TRONG ANTD V5 */
+.custom-bloomberg-table .ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+
+
+/* Hiệu ứng di chuột dòng lệnh sáng nhẹ lên */
+.custom-bloomberg-table .ant-table-tbody > tr:hover > td {
+  background: rgba(31, 41, 55, 0.4) !important;
+}
+
+/* Khi table trống không có dữ liệu */
+.custom-bloomberg-table .ant-table-placeholder .ant-table-cell {
+  background: transparent !important;
+  border-bottom: none !important;
+  color: #4b5563 !important;
+}
+
+/* --- ĐỒNG BỘ PHẦN PHÂN TRANG (PAGINATION) PHẲNG --- */
+.custom-bloomberg-table .ant-pagination .ant-pagination-item {
+  background: #1f2937 !important;
+  border: 1px solid #374151 !important;
+  border-radius: 4px !important;
+}
+
+.custom-bloomberg-table .ant-pagination .ant-pagination-item a {
+  color: #94a3b8 !important;
+  font-family: var(--font-mono) !important;
+}
+
+/*!* Ô phân trang đang kích hoạt: Biến thành ô vuông viền xanh lá/xanh dương tùy bảng *!*/
+.custom-bloomberg-table .ant-pagination .ant-pagination-item-active {
+  background: transparent !important;
+  border-color: var(--tab-color) !important; /* 👈 Không viết chết màu nữa */
+}
+
+.custom-bloomberg-table .ant-pagination .ant-pagination-item-active a {
+  color: var(--tab-color) !important; /* 👈 Cho ăn theo biến động */
+}
+
+/* Nút Next/Prev mũi tên */
+.custom-bloomberg-table .ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+.custom-bloomberg-table .ant-pagination .ant-pagination-next .ant-pagination-item-link {
+  background: #1f2937 !important;
+  border: 1px solid #374151 !important;
+  color: #94a3b8 !important;
+  border-radius: 4px !important;
+}
+
+/* Hộp chọn số lượng hiển thị (4 / trang, 10 / trang) */
+.custom-bloomberg-table .ant-pagination-options-size-changer .ant-select-selector {
+  background-color: #1f2937 !important;
+  border: 1px solid #374151 !important;
+  color: #cbd5e1 !important;
+  border-radius: 4px !important;
+}
+
+/* --- Timeline Nhánh Cây Nhật Ký Trạng Thái --- */
+.bloomberg-timeline .ant-timeline-item-tail {
+  border-inline-start: 2px solid #1f2937 !important;
+}
+.bloomberg-timeline .ant-timeline-item-content {
+  color: #94a3b8 !important;
 }
