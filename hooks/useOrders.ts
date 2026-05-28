@@ -1,93 +1,4 @@
-//12-5-2026
-// "use client";
-//
-// import { useEffect, useState, useCallback } from "react";
-// import api from "@/lib/axios";
-//
-// export interface Order {
-//     id: string;
-//     orderNo: string;
-//     stockId: string;
-//     symbol?: string;
-//     companyName?: string;
-//     side: "BUY" | "SELL";
-//     type: "LIMIT" | "MARKET";
-//     price: number;
-//     quantity: number;
-//     executedQuantity: number;
-//     remainingQuantity: number;
-//     status: "PENDING" | "FILLED" | "PARTIALLY_FILLED" | "CANCELLED";
-//     createdAt: string;
-// }
-//
-// export interface PlaceOrderDto {
-//     stockId: string;
-//     side: "BUY" | "SELL";
-//     type: "LIMIT";
-//     price: number;
-//     quantity: number;
-// }
-//
-// export const useOrders = (status?: string) => {
-//     const [orders, setOrders] = useState<Order[]>([]);
-//     const [loading, setLoading] = useState(false);
-//
-//     const fetchOrders = useCallback(async () => {
-//         setLoading(true);
-//         try {
-//             const params: Record<string, string> = {};
-//             if (status) params.status = status;
-//             const res = await api.get("/api/orders", { params });
-//             setOrders(res.data.data || []);
-//         } finally {
-//             setLoading(false);
-//         }
-//     }, [status]);
-//
-//     const placeOrder = async (dto: PlaceOrderDto) => {
-//         const res = await api.post("/api/orders", dto);
-//         return res.data;
-//     };
-//
-//     const cancelOrder = async (orderId: string) => {
-//         const res = await api.post(`/api/orders/${orderId}/cancel`);
-//         await fetchOrders();
-//         return res.data;
-//     };
-//
-//     useEffect(() => { fetchOrders(); }, [fetchOrders]);
-//
-//     return { orders, loading, placeOrder, cancelOrder, refetch: fetchOrders };
-// };
-//
-// export const useOpenOrders = (stockId?: string) => {
-//     const [openOrders, setOpenOrders] = useState<Order[]>([]);
-//     const [loading, setLoading] = useState(false);
-//
-//     const fetchOpenOrders = useCallback(async () => {
-//         setLoading(true);
-//         try {
-//             const params: Record<string, string> = {};
-//
-//             if (stockId) {
-//                 params.stockId = stockId;
-//             }
-//
-//             const res = await api.get("/api/orders/open", { params });
-//
-//             setOpenOrders(res.data.data || []);
-//         } finally {
-//             setLoading(false);
-//         }
-//     }, [stockId]);
-//
-//     useEffect(() => {
-//         fetchOpenOrders();
-//     }, [fetchOpenOrders]);
-//
-//     return { openOrders, loading, refetch: fetchOpenOrders };
-//
-// };
+
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
@@ -120,7 +31,9 @@ export interface PlaceOrderDto {
 // ─────────────────────────────────────────────
 // useOrders — dùng cho trang Orders (xem tất cả)
 // ─────────────────────────────────────────────
-export const useOrders = (status?: string) => {
+export const useOrders = (config?: { status?: string; lazy?: boolean }) => {
+    const status = config?.status;
+    const lazy = config?.lazy ?? false; // Mặc định là false (vẫn auto-fetch cho các trang xem lịch sử)
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -158,7 +71,11 @@ export const useOrders = (status?: string) => {
         return res.data;
     }, [fetchOrders]);
 
-    useEffect(() => { fetchOrders(); }, [fetchOrders]);
+    useEffect(() => {
+        if (!lazy) {
+            fetchOrders();
+        }
+    }, [fetchOrders, lazy]);
 
     return { orders, loading, error, placeOrder, cancelOrder, refetch: fetchOrders };
 };

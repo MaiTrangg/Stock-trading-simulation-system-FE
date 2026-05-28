@@ -1,43 +1,4 @@
-// // import { Card, Row, Col, Typography } from "antd";
-// //
-// // const { Text } = Typography;
-// //
-// // const data = [
-// //     { name: "VN-INDEX", value: 1248.45, change: 15.42, pct: 1.25 },
-// //     { name: "HNX-INDEX", value: 230.35, change: 2.97, pct: 1.26 },
-// //     { name: "UPCOM-INDEX", value: 95.5, change: -0.45, pct: -0.47 },
-// // ];
-// //
-// // export default function MarketIndex() {
-// //     return (
-// //         <Row gutter={16} className="mb-6">
-// //             {data.map((i) => {
-// //                 const up = i.change >= 0;
-// //
-// //                 return (
-// //                     <Col span={8} key={i.name}>
-// //                         <Card size="small">
-// //                             <div className="flex justify-between">
-// //                                 <Text strong>{i.name}</Text>
-// //                                 <Text className={up ? "text-green-600" : "text-red-500"}>
-// //                                     {up ? "+" : ""}{i.pct}%
-// //                                 </Text>
-// //                             </div>
-// //
-// //                             <div className="text-2xl font-bold">
-// //                                 {i.value.toLocaleString("vi-VN")}
-// //                             </div>
-// //
-// //                             <Text className={up ? "text-green-600" : "text-red-500"}>
-// //                                 {up ? "+" : ""}{i.change}
-// //                             </Text>
-// //                         </Card>
-// //                     </Col>
-// //                 );
-// //             })}
-// //         </Row>
-// //     );
-// // }
+
 import {  Typography } from "antd";
 import {MiniChart} from "@/components/stocks/MiniChart";
 const { Text } = Typography;

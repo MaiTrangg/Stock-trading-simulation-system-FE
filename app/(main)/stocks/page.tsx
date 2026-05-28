@@ -1,874 +1,297 @@
-//
-//
-// "use client";
-//
-// import { useStocks } from "@/hooks/useStocks";
-// import { useRealtimePrices } from "@/hooks/useRealtimePrice";
-// import { useState, useEffect, useCallback } from "react";
-// import { StockTable } from "@/components/stocks/StockTable";
-//
-// export default function StocksPage() {
-//     const { stocks, loading } = useStocks();
-//     const [liveStocks, setLiveStocks] = useState<any[]>([]);
-//
-//     useEffect(() => {
-//         setLiveStocks(stocks);
-//     }, [stocks]);
-//
-//     const handlePrice = useCallback((price: any) => {
-//         setLiveStocks((prev) =>
-//             prev.map((s) =>
-//                 s.symbol === price.symbol
-//                     ? {
-//                         ...s,
-//                         price: price.close,
-//                         change: s.price ? price.close - s.price : 0,
-//                         changePercent: s.price
-//                             ? ((price.close - s.price) / s.price) * 100
-//                             : 0,
-//                         volume: price.volume ?? s.volume,
-//                     }
-//                     : s
-//             )
-//         );
-//     }, []);
-//
-//     useRealtimePrices(handlePrice);
-//
-//     return (
-//         <div className="space-y-4">
-//             <StockTable stocks={liveStocks} loading={loading} />
-//         </div>
-//     );
-// }
-
-// "use client";
-//
-// import { useStocks } from "@/hooks/useStocks";
-// import { useRealtimePrices } from "@/hooks/useRealtimePrice";
-// import { useState, useEffect, useRef, useCallback } from "react";
-// import { StockTable } from "@/components/stocks/StockTable";
-//
-// interface LiveStock {
-//     id: string;
-//     symbol: string;
-//     companyName: string;
-//     exchange: string;
-//     basePrice: number;
-//     price: number;
-//     change: number;
-//     changePercent: number;
-//     volume: number;
-//     priceHistory: number[];
-//     ceilingPrice?: number;
-//     floorPrice?: number;
-//     bestBidPrice?: number;
-//     bestAskPrice?: number;
-// }
-//
-// export default function StocksPage() {
-//     const { stocks, loading } = useStocks();
-//     const [liveStocks, setLiveStocks] = useState<LiveStock[]>([]);
-//     const stockMapRef = useRef<Map<string, LiveStock>>(new Map());
-//
-//     useEffect(() => {
-//         if (!stocks.length) return;
-//         const initial: LiveStock[] = stocks.map((s: any) => ({
-//             ...s,
-//             basePrice: Number(s.price) || 0,
-//             price: Number(s.price) || 0,
-//             change: 0,
-//             changePercent: 0,
-//             volume: s.volume || 0,
-//             priceHistory: [],
-//         }));
-//         stockMapRef.current = new Map(initial.map((s) => [s.symbol, s]));
-//         setLiveStocks(initial);
-//     }, [stocks]);
-//
-//     //  useCallback → function ổn định, không trigger resubscribe
-//     const handlePrice = useCallback((price: any) => {
-//         const map = stockMapRef.current;
-//         console.log(
-//             "Incoming:",
-//             price.symbol
-//         );
-//
-//         console.log(
-//             "Map size:",
-//             stockMapRef.current.size
-//         );
-//
-//         const existing = map.get(price.symbol);
-//         console.log(
-//             "Existing:",
-//             existing
-//         );
-//
-//         if (!existing) return;
-//
-//         const newPrice = Number(price.close);
-//         const base = existing.basePrice;
-//
-//         const updated: LiveStock = {
-//             ...existing,
-//             price: newPrice,
-//             change: newPrice - base,
-//             changePercent: base > 0 ? ((newPrice - base) / base) * 100 : 0,
-//             volume: price.volume ?? existing.volume,
-//             ceilingPrice: Number(price.ceilingPrice),
-//             floorPrice: Number(price.floorPrice),
-//             bestBidPrice: Number(price.bestBidPrice),
-//             bestAskPrice: Number(price.bestAskPrice),
-//             priceHistory: [...existing.priceHistory.slice(-19), newPrice],
-//         };
-//
-//         map.set(price.symbol, updated);
-//         setLiveStocks(Array.from(map.values()));
-//     }, []); // deps rỗng vì chỉ dùng ref, không dùng state
-//
-//     useRealtimePrices(handlePrice);
-//
-//     return (
-//         <div className="space-y-4">
-//             <StockTable stocks={liveStocks} loading={loading} />
-//         </div>
-//     );
-// }
-
-
-//18-5-2026
-// "use client";
-//
-// import { useStocks } from "@/hooks/useStocks";
-// import { useRealtimePrices } from "@/hooks/useRealtimePrice";
-// import { useState, useEffect, useRef, useCallback } from "react";
-// import { StockTable } from "@/components/stocks/StockTable";
-//
-// interface LiveStock {
-//     id: string;
-//     symbol: string;
-//     companyName: string;
-//     exchange: string;
-//     basePrice: number;
-//     price: number;
-//     change: number;
-//     changePercent: number;
-//     volume: number;
-//     priceHistory: number[];
-//     ceilingPrice?: number;
-//     floorPrice?: number;
-//     bestBidPrice?: number;
-//     bestAskPrice?: number;
-// }
-//
-// export default function StocksPage() {
-//     const { stocks, loading } = useStocks();
-//
-//     const [liveStocks, setLiveStocks] =
-//         useState<LiveStock[]>([]);
-//
-//     const stockMapRef =
-//         useRef<Map<string, LiveStock>>(new Map());
-//
-//
-//     // ==============================
-//     // ✅ ADDED: kiểm tra stocks reset
-//     // ==============================
-//     useEffect(() => {
-//
-//         console.log(
-//             "🔄 RESET MAP:",
-//             stocks.length,
-//             stocks.map(s => s.symbol)
-//         );
-//
-//     }, [stocks]);
-//     // ==============================
-//
-//
-//
-//     // ==============================
-//     // 🔧 MODIFIED: khởi tạo map
-//     // ==============================
-//     useEffect(() => {
-//
-//         if (!stocks.length) return;
-//
-//         const initial: LiveStock[] =
-//             stocks.map((s: any) => ({
-//                 ...s,
-//                 basePrice: Number(s.price) || 0,
-//                 price: Number(s.price) || 0,
-//                 change: 0,
-//                 changePercent: 0,
-//                 volume: s.volume || 0,
-//                 priceHistory: [],
-//             }));
-//
-//         stockMapRef.current =
-//             new Map(
-//                 initial.map(
-//                     (s) => [s.symbol, s]
-//                 )
-//             );
-//
-//         console.log(
-//             "✅ INIT MAP SIZE:",
-//             stockMapRef.current.size
-//         );
-//
-//         setLiveStocks(initial);
-//
-//     }, [stocks]);
-//     // ==============================
-//
-//
-//
-//     const handlePrice =
-//         useCallback((price: any) => {
-//
-//             const map =
-//                 stockMapRef.current;
-//
-//             console.log(
-//                 "📩 Incoming:",
-//                 price.symbol
-//             );
-//
-//             console.log(
-//                 "📦 Map size:",
-//                 map.size
-//             );
-//
-//             const existing =
-//                 map.get(price.symbol);
-//
-//             console.log(
-//                 "🔍 Existing:",
-//                 existing
-//             );
-//
-//             if (!existing) {
-//                 console.log(
-//                     "❌ Symbol not found:",
-//                     price.symbol
-//                 );
-//
-//                 return;
-//             }
-//
-//             const newPrice =
-//                 Number(price.close);
-//
-//             const base =
-//                 existing.basePrice;
-//
-//             const updated: LiveStock = {
-//
-//                 ...existing,
-//
-//                 price:
-//                 newPrice,
-//
-//                 change:
-//                     newPrice - base,
-//
-//                 changePercent:
-//                     base > 0
-//                         ? (
-//                         (
-//                             newPrice -
-//                             base
-//                         )
-//                         / base
-//                     ) * 100
-//                         : 0,
-//
-//                 volume:
-//                     price.volume
-//                     ?? existing.volume,
-//
-//                 ceilingPrice:
-//                     Number(
-//                         price.ceilingPrice
-//                     ),
-//
-//                 floorPrice:
-//                     Number(
-//                         price.floorPrice
-//                     ),
-//
-//                 bestBidPrice:
-//                     Number(
-//                         price.bestBidPrice
-//                     ),
-//
-//                 bestAskPrice:
-//                     Number(
-//                         price.bestAskPrice
-//                     ),
-//
-//                 priceHistory:
-//                     [
-//                         ...existing
-//                             .priceHistory
-//                             .slice(-19),
-//
-//                         newPrice
-//                     ]
-//             };
-//
-//
-//             map.set(
-//                 price.symbol,
-//                 updated
-//             );
-//
-//             console.log(
-//                 "✅ UPDATED:",
-//                 updated.symbol,
-//                 updated.price
-//             );
-//
-//             setLiveStocks(
-//                 Array.from(
-//                     map.values()
-//                 )
-//             );
-//
-//         }, []);
-//
-//
-//     useRealtimePrices(
-//         handlePrice
-//     );
-//
-//
-//     return (
-//
-//         <div className="space-y-4">
-//
-//             <StockTable
-//                 stocks={liveStocks}
-//                 loading={loading}
-//             />
-//
-//         </div>
-//
-//     );
-// }
-
-//21/5/2026
-// "use client";
-//
-// import { useStocks } from "@/hooks/useStocks";
-// import { useRealtimePrices } from "@/hooks/useRealtimePrice";
-// import { useState, useEffect, useRef, useCallback } from "react";
-// import { StockTable } from "@/components/stocks/StockTable";
-//
-// interface LiveStock {
-//     id: string;
-//     symbol: string;
-//     companyName: string;
-//     exchange: string;
-//
-//     basePrice: number;
-//     price: number;
-//
-//     change: number;
-//     changePercent: number;
-//
-//     volume: number;
-//
-//     priceHistory: number[];
-//
-//     ceilingPrice?: number;
-//     floorPrice?: number;
-//
-//     bestBidPrice?: number;
-//     bestAskPrice?: number;
-// }
-//
-// export default function StocksPage() {
-//
-//     const { stocks, loading } =
-//         useStocks();
-//
-//     const [liveStocks, setLiveStocks] =
-//         useState<LiveStock[]>([]);
-//
-//     const stockMapRef =
-//         useRef<Map<string, LiveStock>>(
-//             new Map()
-//         );
-//
-//
-//     /*
-//     ==================================
-//     DEBUG:
-//     kiểm tra API stock reload
-//     ==================================
-//     */
-//     useEffect(() => {
-//
-//         console.log(
-//             "🔄 RESET MAP:",
-//             stocks.length,
-//             stocks.map(
-//                 s => s.symbol
-//             )
-//         );
-//
-//     }, [stocks]);
-//
-//
-//
-//     /*
-//     ==================================
-//     INIT STOCK MAP
-//     ==================================
-//     */
-//     useEffect(() => {
-//
-//         if (!stocks.length)
-//             return;
-//
-//
-//         const initial:
-//
-//             LiveStock[] =
-//
-//             stocks.map(
-//                 (s: any) => ({
-//
-//                     ...s,
-//
-//                     symbol:
-//                         s.symbol.trim(),
-//
-//                     basePrice:
-//                         Number(
-//                             s.latestPrice
-//                         ) || 0,
-//
-//                     price:
-//                         Number(
-//                             s.latestPrice
-//                         ) || 0,
-//
-//                     change:
-//                         0,
-//
-//                     changePercent:
-//                         0,
-//
-//                     volume:
-//                         s.volume || 0,
-//
-//
-//                     // FIX:
-//                     // giữ giá đầu tiên
-//                     priceHistory:
-//                         [
-//                             Number(
-//                                 s.latestPrice
-//                             )
-//                         ],
-//
-//                 })
-//             );
-//
-//
-//         stockMapRef.current =
-//             new Map(
-//
-//                 initial.map(
-//                     s => [
-//
-//                         s.symbol,
-//
-//                         s
-//
-//                     ]
-//                 )
-//
-//             );
-//
-//
-//         console.log(
-//             "✅ INIT MAP:",
-//             stockMapRef.current.size
-//         );
-//
-//
-//         setLiveStocks(
-//             initial
-//         );
-//
-//
-//     }, [stocks]);
-//
-//
-//
-//
-//     /*
-//     ==================================
-//     REALTIME PRICE UPDATE
-//     ==================================
-//     */
-//     const handlePrice =
-//
-//         useCallback(
-//
-//             (price: any) => {
-//
-//                 const map =
-//                     stockMapRef.current;
-//
-//
-//                 const symbol =
-//                     price.symbol
-//                         ?.trim();
-//
-//
-//                 console.log(
-//                     "📩 Incoming:",
-//                     symbol
-//                 );
-//
-//
-//                 console.log(
-//                     "📦 Map size:",
-//                     map.size
-//                 );
-//
-//
-//                 const existing =
-//                     map.get(
-//                         symbol
-//                     );
-//
-//
-//                 console.log(
-//                     "🔍 Existing:",
-//                     existing
-//                 );
-//
-//
-//                 if (!existing) {
-//
-//                     console.log(
-//                         "❌ Symbol not found:",
-//                         symbol
-//                     );
-//
-//                     return;
-//
-//                 }
-//
-//
-//
-//                 const newPrice =
-//
-//                     Number(
-//                         price.close
-//                     );
-//
-//
-//                 const base =
-//
-//                     existing.basePrice;
-//
-//
-//
-//                 const updated:
-//
-//                     LiveStock = {
-//
-//                     ...existing,
-//
-//
-//                     price:
-//                     newPrice,
-//
-//
-//                     // tăng giảm
-//                     change:
-//
-//                         newPrice
-//                         -
-//                         base,
-//
-//
-//                     // %
-//                     changePercent:
-//
-//                         base > 0
-//
-//                             ?
-//
-//                             (
-//
-//                                 (
-//
-//                                     newPrice
-//                                     -
-//                                     base
-//
-//                                 )
-//
-//                                 /
-//
-//                                 base
-//
-//                             )
-//
-//                             *
-//
-//                             100
-//
-//                             :
-//
-//                             0,
-//
-//
-//                     volume:
-//
-//                         price.volume
-//                         ??
-//
-//                         existing.volume,
-//
-//
-//                     ceilingPrice:
-//
-//                         Number(
-//                             price.ceilingPrice
-//                         ),
-//
-//
-//                     floorPrice:
-//
-//                         Number(
-//                             price.floorPrice
-//                         ),
-//
-//
-//                     bestBidPrice:
-//
-//                         Number(
-//                             price.bestBidPrice
-//                         ),
-//
-//
-//                     bestAskPrice:
-//
-//                         Number(
-//                             price.bestAskPrice
-//                         ),
-//
-//
-//
-//                     // realtime chart
-//                     priceHistory:
-//
-//                         [
-//
-//                             ...existing
-//                                 .priceHistory
-//                                 .slice(
-//                                     -19
-//                                 ),
-//
-//                             newPrice
-//
-//                         ]
-//
-//                 };
-//
-//
-//
-//                 map.set(
-//
-//                     symbol,
-//
-//                     updated
-//
-//                 );
-//
-//
-//                 console.log(
-//
-//                     "✅ UPDATED:",
-//
-//                     updated.symbol,
-//
-//                     updated.price,
-//
-//                     updated.change,
-//
-//                     updated.changePercent
-//
-//                 );
-//
-//
-//
-//                 setLiveStocks(
-//
-//                     Array.from(
-//
-//                         map.values()
-//
-//                     )
-//
-//                 );
-//
-//             },
-//
-//             []
-//
-//         );
-//
-//
-//
-//     /*
-//     ==================================
-//     START WEBSOCKET
-//     ==================================
-//     */
-//     useRealtimePrices(
-//         handlePrice
-//     );
-//
-//
-//
-//     return (
-//
-//         <div
-//             className="
-//                 space-y-4
-//             "
-//         >
-//
-//             <StockTable
-//
-//                 stocks={
-//                     liveStocks
-//                 }
-//
-//                 loading={
-//                     loading
-//                 }
-//
-//             />
-//
-//         </div>
-//
-//     );
-//
-// }
 
 "use client";
+
 import { useStocks } from "@/hooks/useStocks";
 import { useRealtimePrices } from "@/hooks/useRealtimePrice";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { StockTable } from "@/components/stocks/StockTable";
+import type { MarketIndex } from "@/components/stocks/StockTable";
+import { Drawer, App } from "antd";
+import { OrderForm } from "@/components/stocks/OrderForm";
+import type { LiveStock } from "@/types/stock";
 
-interface LiveStock {
-    id: string;
-    symbol: string;
-    companyName: string;
-    exchange: string;
-    basePrice: number;
-    price: number;
-    change: number;
-    changePercent: number;
-    volume: number;
-    priceHistory: number[];
-    ceilingPrice?: number;
-    floorPrice?: number;
-    bestBidPrice?: number;
-    bestAskPrice?: number;
+// ============================================================
+// HELPER: tính ceiling/floor đúng theo từng sàn
+// ============================================================
+
+const CEILING_RATE: Record<string, number> = {
+    HOSE:  0.07,
+    HNX:   0.10,
+    UPCOM: 0.15,
+};
+
+function calcLimitPrice(base: number, exchange: string, direction: "ceil" | "floor"): number {
+    const rate = CEILING_RATE[exchange.trim().toUpperCase()] ?? 0.07;
+    return direction === "ceil" ? base * (1 + rate) : base * (1 - rate);
 }
 
-export default function StocksPage() {
-    const { stocks, loading } = useStocks(); // Đưa lên đầu để sửa lỗi Initialization
-    const [liveStocks, setLiveStocks] = useState<LiveStock[]>([]);
-    const stockMapRef = useRef<Map<string, LiveStock>>(new Map());
-    const [activeTab, setActiveTab] = useState<string>("Tất cả");
+// ============================================================
+// COMPONENT
+// ============================================================
 
-    /* ================================== DEBUG: kiểm tra API stock reload ================================== */
-    useEffect(() => {
-        console.log("🔄 RESET MAP:", stocks.length, stocks.map(s => s.symbol));
-    }, [stocks]);
+function StocksPageContent() {
+    const { stocks, loading } = useStocks();
+    const [liveStocks, setLiveStocks]     = useState<LiveStock[]>([]);
+    const stockMapRef                      = useRef<Map<string, LiveStock>>(new Map());
+    const [activeTab, setActiveTab]        = useState<string>("Tất cả");
+    const [isDrawerOpen, setIsDrawerOpen]  = useState(false);
+    const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
+    const [sortKey, setSortKey]            = useState<string>("default");
 
-    /* ================================== INIT STOCK MAP ================================== */
-    useEffect(() => {
-        if (!stocks.length) return;
-        const initial: LiveStock[] = stocks.map((s: any) => ({
-            ...s,
-            symbol: s.symbol.trim(),
-            basePrice: Number(s.latestPrice) || 0,
-            price: Number(s.latestPrice) || 0,
-            change: 0,
-            changePercent: 0,
-            volume: s.volume || 0,
-            priceHistory: [Number(s.latestPrice), Number(s.latestPrice)], // FIX: 2 phần tử để vẽ được chart ngay
-        }));
+    // Dữ liệu chỉ số thị trường – bạn thay bằng hook/API thực tế
+    // Hiện để mảng rỗng để không hiển thị số giả
+    const marketIndices: MarketIndex[] = useMemo(() => [], []);
 
-        stockMapRef.current = new Map(initial.map(s => [s.symbol, s]));
-        console.log("✅ INIT MAP:", stockMapRef.current.size);
-        setLiveStocks(initial);
-    }, [stocks]);
-
-    /* ================================== REALTIME PRICE UPDATE ================================== */
+    /* ── REALTIME SOCKET ──────────────────────────────────────── */
     const handlePrice = useCallback((price: any) => {
-        const map = stockMapRef.current;
+        const map    = stockMapRef.current;
         const symbol = price.symbol?.trim();
-        console.log("📩 Incoming:", symbol);
-        console.log("📦 Map size:", map.size);
 
         const existing = map.get(symbol);
-        console.log("🔍 Existing:", existing);
-        if (!existing) {
-            console.log("❌ Symbol not found:", symbol);
-            return;
-        }
+        if (!existing) return;
 
-        const newPrice = Number(price.close);
-        const base = existing.basePrice;
+        const newPrice = Number(price.close) || 0;
+        const base     = Number(existing.basePrice) || 0;
+
+        // Chỉ push vào history khi giá thực sự thay đổi
+        const currentHistory   = existing.priceHistory ?? [];
+        const lastHistoryPrice = currentHistory[currentHistory.length - 1];
+        const updatedHistory   =
+            newPrice > 0 && newPrice !== lastHistoryPrice
+                ? [...currentHistory.slice(-29), newPrice]
+                : currentHistory;
+
         const updated: LiveStock = {
             ...existing,
             price: newPrice,
-            change: newPrice - base,
-            changePercent: base > 0 ? ((newPrice - base) / base) * 100 : 0,
-            volume: price.volume ?? existing.volume,
-            ceilingPrice: Number(price.ceilingPrice),
-            floorPrice: Number(price.floorPrice),
-            bestBidPrice: Number(price.bestBidPrice),
-            bestAskPrice: Number(price.bestAskPrice),
-            priceHistory: [...existing.priceHistory.slice(-19), newPrice]
+            priceChange:
+                price.priceChange !== undefined
+                    ? Number(price.priceChange)
+                    : newPrice - base,
+            percentChange:
+                price.percentChange !== undefined
+                    ? Number(price.percentChange)
+                    : base > 0
+                        ? ((newPrice - base) / base) * 100
+                        : 0,
+            volume:
+                price.volume !== undefined
+                    ? Number(price.volume)
+                    : existing.volume,
+            totalVolume:
+                price.totalVolume !== undefined
+                    ? Number(price.totalVolume)
+                    : existing.totalVolume,
+            priceHistory: updatedHistory,
+            ceilingPrice:
+                price.ceilingPrice !== undefined
+                    ? Number(price.ceilingPrice)
+                    : existing.ceilingPrice,
+            floorPrice:
+                price.floorPrice !== undefined
+                    ? Number(price.floorPrice)
+                    : existing.floorPrice,
+            bestBidPrice:
+                price.bestBidPrice !== undefined
+                    ? Number(price.bestBidPrice)
+                    : existing.bestBidPrice,
+            bestBidQuantity:
+                price.bestBidQuantity !== undefined
+                    ? Number(price.bestBidQuantity)
+                    : existing.bestBidQuantity,
+            bestAskPrice:
+                price.bestAskPrice !== undefined
+                    ? Number(price.bestAskPrice)
+                    : existing.bestAskPrice,
+            bestAskQuantity:
+                price.bestAskQuantity !== undefined
+                    ? Number(price.bestAskQuantity)
+                    : existing.bestAskQuantity,
         };
 
         map.set(symbol, updated);
-        console.log("✅ UPDATED:", updated.symbol, updated.price, updated.change, updated.changePercent);
         setLiveStocks(Array.from(map.values()));
     }, []);
 
-    /* ================================== START WEBSOCKET ================================== */
     useRealtimePrices(handlePrice);
 
-    // FIX: Thêm bộ lọc đồng bộ loại bỏ khoảng trắng và không phân biệt chữ hoa thường
-    const filteredStocks = useMemo(() => {
-        if (activeTab === "Tất cả") return liveStocks;
-        if (activeTab === "Yêu thích") return liveStocks.filter((stock: any) => stock.isFavorite);
-        return liveStocks.filter(stock => stock.exchange?.trim().toUpperCase() === activeTab.trim().toUpperCase());
-    }, [liveStocks, activeTab]);
+    /* ── INIT DATA ────────────────────────────────────────────── */
+    useEffect(() => {
+        if (!stocks?.length) return;
 
+        const initial: LiveStock[] = stocks.map((s: any) => {
+            const latestPrice = Number(s.latestPrice) || 0;
+            const exchange    = (s.exchange || "HOSE").trim();
+            const base        =
+                Number(s.referencePrice) ||
+                Number(s.basePrice)      ||
+                latestPrice              ||
+                0;
+
+            // Lọc bỏ mọi giá trị <= 0 / NaN trong history từ API
+            // để tránh điểm 0 lẫn vào mảng làm chart vẽ sai (đường chéo)
+            const rawHistory: number[] =
+                s.priceHistory?.length > 0
+                    ? s.priceHistory.map(Number).filter((v: number) => Number.isFinite(v) && v > 0)
+                    : [];
+
+            // Nếu API không có history, khởi tạo từ giá hiện tại (không dùng base=0)
+            // Chỉ thêm base vào nếu base hợp lệ VÀ khác với latestPrice
+            const initialHistory: number[] =
+                rawHistory.length > 0
+                    ? rawHistory
+                    : latestPrice > 0
+                        ? (base > 0 && base !== latestPrice ? [base, latestPrice] : [latestPrice])
+                        : [];
+
+            return {
+                ...s,
+                symbol:       (s.symbol || "").trim(),
+                exchange,
+                basePrice:    base,
+                price:        latestPrice,
+                priceChange:  Number(s.priceChange)  || 0,
+                percentChange: Number(s.percentChange) || 0,
+                volume:       Number(s.volume)       || 0,
+                totalVolume:  Number(s.totalVolume)  || 0,
+                priceHistory: initialHistory,
+                // FIX: tính ceiling/floor đúng theo từng sàn thay vì cứng 7%
+                ceilingPrice:
+                    Number(s.ceilingPrice) ||
+                    calcLimitPrice(base, exchange, "ceil"),
+                floorPrice:
+                    Number(s.floorPrice) ||
+                    calcLimitPrice(base, exchange, "floor"),
+                bestBidPrice:    Number(s.bestBidPrice)    || 0,
+                bestBidQuantity: Number(s.bestBidQuantity) || 0,
+                bestAskPrice:    Number(s.bestAskPrice)    || 0,
+                bestAskQuantity: Number(s.bestAskQuantity) || 0,
+                isFavorite:      !!s.isFavorite,
+            };
+        });
+
+        stockMapRef.current = new Map(initial.map((s) => [s.symbol, s]));
+        setLiveStocks(initial);
+    }, [stocks]);
+
+    /* ── HANDLERS ─────────────────────────────────────────────── */
+    const handleOpenOrderDrawer = useCallback((stock: LiveStock) => {
+        setSelectedSymbol(stock.symbol);
+        setIsDrawerOpen(true);
+    }, []);
+
+    // FIX: isFavorite thực sự toggle và cập nhật Map + state
+    const handleFavoriteToggle = useCallback((stock: LiveStock) => {
+        const map      = stockMapRef.current;
+        const existing = map.get(stock.symbol);
+        if (!existing) return;
+
+        const updated = { ...existing, isFavorite: !existing.isFavorite };
+        map.set(stock.symbol, updated);
+        setLiveStocks(Array.from(map.values()));
+    }, []);
+
+    // FIX: sort thực sự áp dụng lên danh sách
+    const handleSortChange = useCallback((value: string) => {
+        setSortKey(value);
+    }, []);
+
+    /* ── DERIVED DATA ─────────────────────────────────────────── */
+    const currentOrderingStock = useMemo(() => {
+        if (!selectedSymbol) return null;
+        return stockMapRef.current.get(selectedSymbol) ?? null;
+    }, [selectedSymbol, liveStocks]);
+
+    const filteredAndSortedStocks = useMemo(() => {
+        // 1. Filter theo tab
+        let result = liveStocks;
+        if (activeTab === "Yêu thích") {
+            result = liveStocks.filter((s) => s.isFavorite);
+        } else if (activeTab !== "Tất cả") {
+            result = liveStocks.filter(
+                (s) =>
+                    s.exchange?.trim().toUpperCase() ===
+                    activeTab.trim().toUpperCase()
+            );
+        }
+
+        // 2. Sort
+        const sorted = [...result];
+        switch (sortKey) {
+            case "price_asc":
+                sorted.sort((a, b) => a.price - b.price);
+                break;
+            case "price_desc":
+                sorted.sort((a, b) => b.price - a.price);
+                break;
+            case "volume_desc":
+                sorted.sort((a, b) => b.totalVolume - a.totalVolume);
+                break;
+            case "change_desc":
+                sorted.sort((a, b) => b.percentChange - a.percentChange);
+                break;
+            default:
+                break;
+        }
+
+        return sorted;
+    }, [liveStocks, activeTab, sortKey]);
+
+    /* ── RENDER ───────────────────────────────────────────────── */
     return (
         <div className="space-y-4">
-            <StockTable stocks={filteredStocks} loading={loading} activeTab={activeTab} onTabChange={setActiveTab} />
+            <StockTable
+                stocks={filteredAndSortedStocks}
+                loading={loading}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                onOrderClick={handleOpenOrderDrawer}
+                onFavoriteToggle={handleFavoriteToggle}
+                onSortChange={handleSortChange}
+                marketIndices={marketIndices}
+            />
+
+            <Drawer
+                title={
+                    <div className="text-white">
+                        <span className="font-bold text-lg mr-2">Đặt lệnh nhanh:</span>
+                        <span className="text-blue-400 font-bold text-xl">
+                            {currentOrderingStock?.symbol}
+                        </span>
+                    </div>
+                }
+                placement="right"
+                onClose={() => setIsDrawerOpen(false)}
+                open={isDrawerOpen}
+                destroyOnClose
+                styles={{
+                    wrapper: { width: 380 },
+                    section: { backgroundColor: "#0f172a", color: "#fff" },
+                    header:  { backgroundColor: "#1e293b", borderBottom: "1px solid #1e293b" },
+                    body:    { backgroundColor: "#0f172a", padding: "16px" },
+                }}
+            >
+                {currentOrderingStock && (
+                    <OrderForm
+                        stock={{
+                            id:       currentOrderingStock.id,
+                            symbol:   currentOrderingStock.symbol,
+                            price:    currentOrderingStock.price,
+                            exchange: currentOrderingStock.exchange,
+                        }}
+                        onSuccess={() => setIsDrawerOpen(false)}
+                    />
+                )}
+            </Drawer>
         </div>
     );
 }
+
+export default function StocksPage() {
+    return (
+        <App>
+            <StocksPageContent />
+        </App>
+    );
+}
+

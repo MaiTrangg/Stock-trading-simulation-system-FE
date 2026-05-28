@@ -1,48 +1,4 @@
-// import { Card, Col, Row } from "antd";
-import {usePortfolioContext} from "@/contexts/PortfolioContext";
 
-
-// const format = (v: number) => v?.toLocaleString("vi-VN");
-
-// export default function HoldingsCard({ portfolio }: any) {
-//     if (!portfolio.holdings.length) return null;
-//
-//     return (
-//         <Card title="Danh mục nắm giữ">
-//             <Row gutter={12}>
-//                 {portfolio.holdings.slice(0, 4).map((h: any) => {
-//                     const pnl =
-//                         (h.currentPrice - h.avgPrice) * h.totalQuantity;
-//
-//                     const up = pnl >= 0;
-//
-//                     return (
-//                         <Col span={6} key={h.stockId}>
-//                             <Card size="small" className="text-center">
-//                                 <div className="font-bold text-blue-600">
-//                                     {h.symbol}
-//                                 </div>
-//
-//                                 <div className="text-xs text-gray-400">
-//                                     {h.totalQuantity} cp
-//                                 </div>
-//
-//                                 <div
-//                                     className={`font-semibold ${
-//                                         up ? "text-green-600" : "text-red-500"
-//                                     }`}
-//                                 >
-//                                     {up ? "+" : ""}
-//                                     {format(pnl)} VNĐ
-//                                 </div>
-//                             </Card>
-//                         </Col>
-//                     );
-//                 })}
-//             </Row>
-//         </Card>
-//     );
-// }
 "use client";
 
 import { Card, Col, Row } from "antd";

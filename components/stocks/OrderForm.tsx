@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Stock } from "@/hooks/useStocks";
 import { useOrders } from "@/hooks/useOrders";
 import { useWallet } from "@/hooks/useWallet";
+import { useEffect } from "react";
 
 const { Text } = Typography;
 
@@ -14,7 +15,7 @@ export const OrderForm = ({ stock, onSuccess }: { stock: Stock; onSuccess?: () =
     const [price, setPrice] = useState(0);
     const [quantity, setQuantity] = useState(0);
     const [submitting, setSubmitting] = useState(false);
-    const { placeOrder } = useOrders();
+    const { placeOrder } = useOrders({ lazy: true });
     const { balance } = useWallet();
 
     const total = price * quantity;
@@ -39,6 +40,20 @@ export const OrderForm = ({ stock, onSuccess }: { stock: Stock; onSuccess?: () =
             setSubmitting(false);
         }
     };
+
+    // ================================== TỰ ĐỘNG ĐIỀN GIÁ REALTIME KHI MỞ FORM ==================================
+    useEffect(() => {
+        if (stock && stock.price) {
+            // Kiểm tra nếu người dùng CHƯA tự tay gõ vào ô nhập giá (chưa bị hoen ố bởi tương tác)
+            // thì mới tự động điền giá hiện tại vào Form
+            if (!form.isFieldTouched("price")) {
+                form.setFieldsValue({
+                    price: stock.price
+                });
+                setPrice(stock.price); // Cập nhật luôn state 'price' để tính tổng tiền (total = price * quantity)
+            }
+        }
+    }, [stock?.price, stock?.id, form]);
 
     return (
         <Card title="Đặt lệnh" size="small">
