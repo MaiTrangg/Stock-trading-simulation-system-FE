@@ -72,7 +72,7 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const client = new Client({
             webSocketFactory: () =>
-                new SockJS(process.env.NEXT_PUBLIC_WS_URL || "http://localhost:8080/ws"),
+                new SockJS(process.env.NEXT_PUBLIC_WS_URL!),
             reconnectDelay: 5000,
             heartbeatIncoming: 4000,
             heartbeatOutgoing: 4000,
