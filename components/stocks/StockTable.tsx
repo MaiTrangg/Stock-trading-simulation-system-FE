@@ -22,7 +22,7 @@
         activeTab?: string;
         onTabChange: (tab: string) => void;
         onOrderClick: (record: StockRecord) => void;
-        onFavoriteToggle?: (record: StockRecord) => void;
+        // onFavoriteToggle?: (record: StockRecord) => void;
         onSortChange?: (value: string) => void;
         marketIndices?: MarketIndex[];
     }
@@ -46,7 +46,7 @@
         { value: "price_desc",  label: "Giá giảm dần" },
         { value: "volume_desc", label: "KL cao nhất" },
         { value: "change_desc", label: "Tăng mạnh nhất" },
-    ] as const;
+    ];
 
     // ============================================================
     // 2. UTILS HỆ THỐNG - QUY CHIẾU 100% THEO BASEPRICE
@@ -226,7 +226,7 @@
                                                               activeTab = "Tất cả",
                                                               onTabChange,
                                                               onOrderClick,
-                                                              onFavoriteToggle,
+                                                              // onFavoriteToggle,
                                                               onSortChange,
                                                               marketIndices = DEFAULT_INDICES,
                                                           }) => {
@@ -234,27 +234,13 @@
             () => [
                 {
                     title: "#",
-                    dataIndex: "isFavorite",
                     width: 40,
                     align: "center" as const,
-                    render: (_: boolean, record: StockRecord) =>
-                        record.isFavorite ? (
-                            <StarFilled
-                                className="text-yellow-400 cursor-pointer hover:text-yellow-300 transition-colors"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onFavoriteToggle?.(record);
-                                }}
-                            />
-                        ) : (
-                            <StarOutlined
-                                className="text-gray-500 cursor-pointer hover:text-yellow-500 transition-colors"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onFavoriteToggle?.(record);
-                                }}
-                            />
-                        ),
+                    render: () => (
+                        <StarOutlined
+                            className="text-gray-500"
+                        />
+                    ),
                 },
                 {
                     title: "Mã CK / Sàn",
@@ -349,7 +335,7 @@
                     }
                 }
             ],
-            [onOrderClick, onFavoriteToggle]
+            [onOrderClick]
         );
 
         const handleSortChange = useCallback(
@@ -391,7 +377,7 @@
                             style={{ width: 200 }}
                             onChange={handleSortChange}
                             className="custom-dark-select"
-                            options={SORT_OPTIONS}
+                            options={[...SORT_OPTIONS]}
                         />
                         <div className="flex items-center bg-[#1e293b] rounded-lg p-1">
                             <Button type="text" icon={<MenuOutlined />} className="text-gray-400" />

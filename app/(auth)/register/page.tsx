@@ -18,7 +18,7 @@ export default function RegisterPage() {
         setLoading(true);
         try {
             await register({
-                username: values.username?.trim(), // Bổ sung username truyền lên API
+                username: values.username?.trim(),
                 email: values.email,
                 password: values.password,
             });

@@ -163,7 +163,7 @@ function OrderTableContent({ orders, onCancelOrder, cancelling }: {
                 pagination={false}
                 size="middle"
                 scroll={{ y: 400 }}
-                scrollToFirstRowOnChange={true}
+                // scrollToFirstRowOnChange={true}
                 className="custom-scrollbar"
                 onRow={() => ({
                     className: "cursor-pointer transition-colors hover:bg-[#2d3a4f]",

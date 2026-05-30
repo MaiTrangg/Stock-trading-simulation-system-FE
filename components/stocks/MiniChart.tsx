@@ -8,6 +8,7 @@ interface MiniChartProps {
     data?: number[];
     width?: number;
     height?: number;
+    basePrice?: number;
 }
 
 export const MiniChart = React.memo(

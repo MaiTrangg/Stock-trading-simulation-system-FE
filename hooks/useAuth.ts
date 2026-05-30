@@ -18,6 +18,7 @@ export const useAuth = () => {
     };
 
     const register = async (data: {
+        username: string;
         email: string;
         password: string;
     }) => {

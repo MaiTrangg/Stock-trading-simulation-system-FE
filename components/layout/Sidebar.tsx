@@ -31,13 +31,17 @@ export const Sidebar = () => {
 
             <nav className="flex-1 space-y-1">
                 {menu.map((m) => {
-                    const active = pathname === m.href;
+                    const active =
+                        pathname === m.href ||
+                        pathname.startsWith(`${m.href}/`);
                     return (
                         <Link
                             key={m.href}
                             href={m.href}
                             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                                active ? "bg-blue-600/10 text-blue-500 font-medium" : "text-gray-400 hover:bg-gray-800/50"
+                                active
+                                    ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+                                    : "text-gray-400 hover:bg-gray-800/50"
                             }`}
                         >
                             <span className="text-lg">{m.icon}</span>

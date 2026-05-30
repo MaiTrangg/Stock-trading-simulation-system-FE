@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { message, ConfigProvider, theme } from 'antd';
+import { App, ConfigProvider, theme } from 'antd';
 import axios from '@/lib/axios';
 import dayjs from 'dayjs';
 
@@ -21,6 +21,8 @@ const TAB_COLORS = {
 };
 
 export default function OrderManagementPage() {
+    const { message } = App.useApp();
+
     const [openOrders, setOpenOrders] = useState<OrderItem[]>([]);
     const [orderHistory, setOrderHistory] = useState<OrderItem[]>([]);
     const [trades, setTrades] = useState<TradeItem[]>([]);
@@ -101,7 +103,7 @@ export default function OrderManagementPage() {
         try {
             const res = await axios.post(`/api/orders/${id}/cancel`);
             if (res.data.success) {
-                message.success('Đã gửi yêu cầu hủy lệnh thành công');
+                message.success('Đã hủy lệnh thành công');
                 fetchOpenOrders();
                 handleSearch();
             }
@@ -118,6 +120,7 @@ export default function OrderManagementPage() {
     return (
         <ResponsiveWrapper>
             <ConfigProvider theme={{ algorithm: theme.darkAlgorithm }}>
+                <App>
                 {/* Đồng bộ màu phân trang tự động ăn theo Tab active */}
                 <div
                     className="w-full min-h-screen bg-[#0b111e] p-4 text-slate-100 select-none"
@@ -167,6 +170,7 @@ export default function OrderManagementPage() {
                         </div>
                     </div>
                 </div>
+                </App>
             </ConfigProvider>
         </ResponsiveWrapper>
     );

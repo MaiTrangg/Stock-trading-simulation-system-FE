@@ -66,9 +66,6 @@ export default function DashboardClient() {
             <MarketIndex />
 
             <SummaryCards
-                summary={portfolio.summary}
-                balance={wallet.balance}
-                loading={portfolio.loading || wallet.loading}
             />
 
             <div className="grid grid-cols-12 gap-6">
@@ -89,7 +86,7 @@ export default function DashboardClient() {
 
             <HoldingsCard
                 holdings={portfolio.holdings}
-                loading={portfolio.loading}
+                // loading={portfolio.loading}
             />
         </div>
     );

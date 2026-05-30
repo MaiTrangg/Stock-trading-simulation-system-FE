@@ -26,4 +26,6 @@ export interface LiveStock {
 }
 
 /** StockRecord = LiveStock nhưng bỏ các field chỉ dùng ở page level */
-export type StockRecord = Omit<LiveStock, "companyName">;
+// export type StockRecord = Omit<LiveStock, "companyName">;
+// StockRecord = LiveStock, cùng type, không Omit
+export type StockRecord = LiveStock

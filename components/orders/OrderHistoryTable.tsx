@@ -72,8 +72,8 @@ export const OrderHistoryTable: React.FC<OrderHistoryTableProps> = ({ data, load
                                 <Timeline
                                     className="bloomberg-timeline"
                                     items={history.map((h) => ({
-                                        dot: <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getTimelineColor(h.newStatus) }} />,
-                                        children: (
+                                        icon: <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getTimelineColor(h.newStatus) }} />,
+                                        content: (
                                             <div className="flex items-center gap-x-4  pl-1">
                                                 <span className="text-gray-500 font-mono">{dayjs(h.changedAt || record.createdAt).format('DD/MM/YYYY HH:mm:ss')}</span>
                                                 <span className="text-slate-300">Cập nhật trạng thái hệ thống</span>

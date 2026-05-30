@@ -60,12 +60,11 @@ const handler = NextAuth({
 
         // Trả token ra frontend
         async session({ session, token }) {
-            session.accessToken = token.accessToken;
-            session.refreshToken = token.refreshToken;
-            session.user.id = token.id;
-            session.user.userName = token.userName as string;
-
-            session.user.roles = token.roles as string[];
+            session.accessToken        = (token.accessToken  as string) ?? "";
+            session.refreshToken       = (token.refreshToken as string) ?? "";
+            session.user.id            = (token.id           as string) ?? "";
+            session.user.userName      = (token.userName     as string) ?? "";
+            session.user.roles         = (token.roles        as string[]) ?? [];
             return session;
         },
     },

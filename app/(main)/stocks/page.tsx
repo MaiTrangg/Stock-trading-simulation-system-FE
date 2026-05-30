@@ -172,8 +172,9 @@ function StocksPageContent() {
                 bestBidQuantity: Number(s.bestBidQuantity) || 0,
                 bestAskPrice:    Number(s.bestAskPrice)    || 0,
                 bestAskQuantity: Number(s.bestAskQuantity) || 0,
-                isFavorite:      !!s.isFavorite,
+                // isFavorite:      !!s.isFavorite,
             };
+
         });
 
         stockMapRef.current = new Map(initial.map((s) => [s.symbol, s]));
@@ -187,15 +188,15 @@ function StocksPageContent() {
     }, []);
 
     // FIX: isFavorite thực sự toggle và cập nhật Map + state
-    const handleFavoriteToggle = useCallback((stock: LiveStock) => {
-        const map      = stockMapRef.current;
-        const existing = map.get(stock.symbol);
-        if (!existing) return;
-
-        const updated = { ...existing, isFavorite: !existing.isFavorite };
-        map.set(stock.symbol, updated);
-        setLiveStocks(Array.from(map.values()));
-    }, []);
+    // const handleFavoriteToggle = useCallback((stock: LiveStock) => {
+    //     const map      = stockMapRef.current;
+    //     const existing = map.get(stock.symbol);
+    //     if (!existing) return;
+    //
+    //     const updated = { ...existing, isFavorite: !existing.isFavorite };
+    //     map.set(stock.symbol, updated);
+    //     setLiveStocks(Array.from(map.values()));
+    // }, []);
 
     // FIX: sort thực sự áp dụng lên danh sách
     const handleSortChange = useCallback((value: string) => {
@@ -212,7 +213,7 @@ function StocksPageContent() {
         // 1. Filter theo tab
         let result = liveStocks;
         if (activeTab === "Yêu thích") {
-            result = liveStocks.filter((s) => s.isFavorite);
+            // result = liveStocks.filter((s) => s.isFavorite);
         } else if (activeTab !== "Tất cả") {
             result = liveStocks.filter(
                 (s) =>
@@ -252,7 +253,7 @@ function StocksPageContent() {
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
                 onOrderClick={handleOpenOrderDrawer}
-                onFavoriteToggle={handleFavoriteToggle}
+                // onFavoriteToggle={handleFavoriteToggle}
                 onSortChange={handleSortChange}
                 marketIndices={marketIndices}
             />
