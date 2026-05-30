@@ -44,6 +44,8 @@ function StocksPageContent() {
 
     /* ── REALTIME SOCKET ──────────────────────────────────────── */
     const handlePrice = useCallback((price: any) => {
+        // ⚡ IN RA LOG DỮ LIỆU THÔ NHẬN ĐƯỢC TỪ SOCKET REALTIME TẠI ĐÂY
+        console.log("📥 [SOCKET REALTIME RAW DATA]:", price);
         const map    = stockMapRef.current;
         const symbol = price.symbol?.trim();
 
@@ -51,7 +53,10 @@ function StocksPageContent() {
         if (!existing) return;
 
         const newPrice = Number(price.close) || 0;
-        const base     = Number(existing.basePrice) || 0;
+
+        //  Lấy giá tham chiếu realtime từ socket nếu có, nếu không thì giữ basePrice cũ
+        const socketBase = Number(price.referencePrice) || Number(price.basePrice) || 0;
+        const base       = socketBase > 0 ? socketBase : (Number(existing.basePrice) || 0);
 
         // Chỉ push vào history khi giá thực sự thay đổi
         const currentHistory   = existing.priceHistory ?? [];
@@ -63,6 +68,7 @@ function StocksPageContent() {
 
         const updated: LiveStock = {
             ...existing,
+            basePrice: base,
             price: newPrice,
             priceChange:
                 price.priceChange !== undefined
