@@ -33,7 +33,6 @@ const tableThemeConfig = {
     algorithm: theme.darkAlgorithm,
 };
 
-// Thêm cancelling vào props
 function OrderTableContent({ orders, onCancelOrder, cancelling }: {
     orders: any;
     onCancelOrder?: (id: string, onSuccess?: () => void) => Promise<void>;
