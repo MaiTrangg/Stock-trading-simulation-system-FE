@@ -42,7 +42,7 @@ export const OrderHistoryTable: React.FC<OrderHistoryTableProps> = ({ data, load
     //  Hàm xử lý text mô tả chi tiết khối lượng khớp/hủy theo từng bước trạng thái
     const renderTimelineContent = (h: any, record: OrderItem) => {
         // Lấy số lượng đã khớp tích lũy tại bước này (nếu Backend trả về, không thì dùng mặc định của bản ghi)
-        const currentExecuted = h.executedQuantity !== undefined ? h.executedQuantity : record.executedQuantity;
+        const currentExecuted = h.executedQuantity  ?? record.executedQuantity;
         const totalQty = record.quantity;
         const remainingQty = totalQty - currentExecuted;
 
@@ -75,7 +75,7 @@ export const OrderHistoryTable: React.FC<OrderHistoryTableProps> = ({ data, load
         //  Xử lý khi trạng thái là HỦY LỆNH
         if (statusUpper === 'CANCELLED' || statusUpper === 'CANCELED') {
             // Số lượng hủy chính bằng phần còn lại chưa khớp tính đến thời điểm bấm hủy
-            const cancelledQty = h.remainingQuantity !== undefined ? h.remainingQuantity : (totalQty - currentExecuted);
+            const cancelledQty = h.remainingQuantity ?? (totalQty - currentExecuted);
 
             return (
                 <span className="text-red-400">
