@@ -3,7 +3,6 @@
 
 import { Card, Table, ConfigProvider, theme } from "antd";
 import { StatusTag } from "components/common/StatusTag";
-// import { LoadingSpin } from "components/common/LoadingSpin";
 
 const tableThemeConfig = {
     components: {
@@ -24,7 +23,6 @@ const tableThemeConfig = {
 const formatCurrency = (v: number) => v?.toLocaleString("vi-VN");
 
 export default function TransactionsTable({ transactions, loading }: any) {
-    // if (loading) return <LoadingSpin />;
 
     const dataSource = transactions || [];
 
@@ -33,17 +31,31 @@ export default function TransactionsTable({ transactions, loading }: any) {
             title: "Thời gian",
             dataIndex: "createdAt",
             key: "createdAt",
-            width: 140, // Cố định chiều rộng cột để cuộn ngang ổn định
-            fixed: 'left' as const, // Giữ cột thời gian đứng yên khi cuộn ngang (tùy chọn)
+            width: 140,
+            fixed: 'left' as const,
             render: (date: string) => {
+                if (!date) return "-";
+
+                // Tự động ép chuỗi UTC từ server về múi giờ máy người dùng
                 const d = new Date(date);
+
+                // Trích xuất Giờ:Phút theo cài đặt vùng của máy khách
+                const timeString = d.toLocaleTimeString("vi-VN", {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false // Ép định dạng 24h cho chuyên nghiệp
+                });
+
+                // Trích xuất Ngày/Tháng/Năm
+                const dateString = d.toLocaleDateString("vi-VN");
+
                 return (
                     <div className="flex flex-col leading-tight">
                         <span className="text-gray-200 font-medium">
-                            {d.toLocaleTimeString("vi-VN", { hour: '2-digit', minute: '2-digit' })}
+                            {timeString}
                         </span>
-                        <span className="text-[10px] text-gray-500">
-                            {d.toLocaleDateString("vi-VN")}
+                        <span className="text-[10px] text-gray-500 mt-0.5">
+                            {dateString}
                         </span>
                     </div>
                 );
@@ -95,8 +107,6 @@ export default function TransactionsTable({ transactions, loading }: any) {
                         rowKey="id"
                         pagination={false}
                         size="middle"
-                        // Kích hoạt cả x (ngang) và y (dọc)
-                        // x: 'max-content' sẽ tự động kích hoạt cuộn ngang khi màn hình nhỏ hơn tổng width các cột
                         loading={loading}
                         scroll={{ y: 380, x: 'max-content' }}
                         onRow={() => ({ className: "cursor-pointer hover:bg-[#2d3a4f] transition-colors" })}
@@ -104,16 +114,14 @@ export default function TransactionsTable({ transactions, loading }: any) {
                 </Card>
 
                 <style jsx global>{`
-                    /* Ép hiển thị thanh cuộn dọc */
                     .transactions-scroll-container .ant-table-body {
                         overflow-y: auto !important;
                     }
                     
-                    /* Tùy chỉnh thanh cuộn (Scrollbar) cho cả dọc và ngang */
                     .transactions-scroll-container .ant-table-body::-webkit-scrollbar,
                     .transactions-scroll-container .ant-table-content::-webkit-scrollbar {
                         width: 6px !important;
-                        height: 6px !important; /* Chiều cao cho thanh cuộn ngang */
+                        height: 6px !important;
                         display: block !important;
                     }
 

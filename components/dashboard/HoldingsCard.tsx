@@ -14,6 +14,11 @@ export default function HoldingsCard({
     if (!holdings || holdings.length === 0) {
         return null;
     }
+    const validHoldings = holdings?.filter((h: any) => h.totalQuantity > 0) || [];
+
+    if (validHoldings.length === 0) {
+        return null;
+    }
 
     return (
         <Card
@@ -31,7 +36,7 @@ export default function HoldingsCard({
         >
             <Row gutter={[12, 12]}>
 
-                {holdings
+                {validHoldings
                     .slice(0, 4)
                     .map((h: any) => {
 

@@ -69,14 +69,14 @@ export default function DashboardClient() {
             />
 
             <div className="grid grid-cols-12 gap-6">
-                <div className="col-span-12 lg:col-span-8">
+                <div className="col-span-12 lg:col-span-7">
                     <OpenOrdersTable
                         orders={orders.openOrders}
                         onCancelOrder={handleCancelOrder}
                         cancelling={orders.cancelling}
                     />
                 </div>
-                <div className="col-span-12 lg:col-span-4">
+                <div className="col-span-12 lg:col-span-5">
                     <TransactionsTable
                         transactions={wallet.transactions}
                         loading={wallet.txLoading}
@@ -86,7 +86,6 @@ export default function DashboardClient() {
 
             <HoldingsCard
                 holdings={portfolio.holdings}
-                // loading={portfolio.loading}
             />
         </div>
     );
