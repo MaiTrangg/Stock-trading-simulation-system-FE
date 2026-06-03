@@ -21,19 +21,18 @@ export interface WalletTransaction {
 interface WalletState {
     balance: WalletBalance | null;
     transactions: WalletTransaction[];
-    totalElements: number; //  Lưu tổng số bản ghi từ Backend để phân trang
+    totalElements: number;
     loading: boolean;
     txLoading: boolean;
 
     // Actions
     fetchBalance: () => Promise<void>;
-    // Nhận đầy đủ tham số phân trang và ngày tháng từ UI
     fetchTransactions: (
         type?: string,
+        from?: string,
+        to?: string,
         page?: number,
-        size?: number,
-        startDate?: string,
-        endDate?: string
+        size?: number
     ) => Promise<void>;
     deposit: (amount: number) => Promise<any>;
     refetchAll: () => Promise<void>;
@@ -42,7 +41,7 @@ interface WalletState {
 export const useWalletStore = create<WalletState>((set, get) => ({
     balance: null,
     transactions: [],
-    totalElements: 0, // Khởi tạo mặc định là 0
+    totalElements: 0,
     loading: false,
     txLoading: false,
 
@@ -50,7 +49,6 @@ export const useWalletStore = create<WalletState>((set, get) => ({
         set({ loading: true });
         try {
             const res = await api.get("/api/wallet");
-            // Mapping đúng cấu trúc data bọc từ backend trả về
             set({ balance: res.data.data });
         } catch (error) {
             console.error("Lỗi lấy số dư ví:", error);
@@ -59,7 +57,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
         }
     },
 
-    fetchTransactions: async (type, page = 0, size = 10, from, to) => {
+    fetchTransactions: async (type, from, to, page = 0, size = 10) => {
         set({ txLoading: true });
         try {
             const params: Record<string, string> = {};
@@ -68,17 +66,18 @@ export const useWalletStore = create<WalletState>((set, get) => ({
                 params.type = type;
             }
 
-            //  Bù thêm Giờ/Phút/Giây chuẩn định dạng LocalDateTime mà BE yêu cầu
+            // Bù thêm Giờ/Phút/Giây chuẩn định dạng LocalDateTime mà BE yêu cầu
             if (from) params.from = `${from}T00:00:00`;
             if (to) params.to = `${to}T23:59:59`;
 
+            // Lưu ý: Nếu Backend hỗ trợ phân trang thật, bạn có thể truyền thêm:
+            // params.page = page.toString();
+            // params.size = size.toString();
+
             const res = await api.get("/api/wallet/transactions", { params });
 
-            // BE trả về một List[] nằm trong res.data.data
             const allTransactions = res.data?.data || [];
 
-            // Lưu lại toàn bộ danh sách gốc để lát nữa ở UI ta sẽ phân trang thủ công,
-            // đồng thời lưu lại tổng số phần tử để thuật toán tính nút phân trang hoạt động đúng.
             set({
                 transactions: allTransactions,
                 totalElements: allTransactions.length
@@ -96,7 +95,6 @@ export const useWalletStore = create<WalletState>((set, get) => ({
         await get().fetchBalance();
         return res.data;
     },
-
 
     refetchAll: async () => {
         await Promise.all([
