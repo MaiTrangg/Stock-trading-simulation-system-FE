@@ -20,7 +20,7 @@ api.interceptors.request.use(async (config) => {
     if (session?.accessToken) {
         config.headers.Authorization = `Bearer ${session.accessToken}`;
     }
-    console.log("🚀 API REQUEST:");
+    console.log(" API REQUEST:");
     console.log("URL:", `${config.baseURL}${config.url}`);
     console.log("METHOD:", config.method?.toUpperCase());
     console.log("PARAMS:", config.params);

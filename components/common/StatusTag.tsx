@@ -4,6 +4,22 @@ import { Tag } from "antd";
 
 // Cập nhật dải màu xanh sang oklch(72.3% 0.219 149.579) tương đương Hex #4ade80
 const CONFIG: Record<string, { className: string; label: string }> = {
+    //  TRẠNG THÁI VÍ
+    PENDING_DEPOSIT: {
+        // Màu cam đất - Đang chờ xử lý
+        className: "!bg-[#ff9800]/10 !text-[#ffb74d] !border border-[#ff9800]/20 text-[11px] font-medium px-3 py-1 rounded-full tracking-wide inline-block min-w-[96px] text-center",
+        label: "Đang chờ xử lý"
+    },
+    PENDING_WITHDRAW: {
+        // Màu vàng sáng - Đang xử lý
+        className: "!bg-[#eab308]/10 !text-[#facc15] !border border-[#eab308]/20 text-[11px] font-medium px-3 py-1 rounded-full tracking-wide inline-block min-w-[96px] text-center",
+        label: "Đang xử lý"
+    },
+    SUCCESS: {
+        // Màu xanh oklch (#4ade80) - Thành công
+        className: "!bg-[#4ade80]/12 !text-[#4ade80] !border border-[#4ade80]/20 text-[11px] font-bold px-3 py-1 rounded-full tracking-wide inline-block min-w-[96px] text-center",
+        label: "Thành công"
+    },
     // --- TRẠNG THÁI LỆNH ---
     PENDING: {
         className: "!bg-[#ff9800]/10 !text-[#f2a52b] !border-none text-[11px] font-bold px-2 py-0.5 rounded tracking-wide",
