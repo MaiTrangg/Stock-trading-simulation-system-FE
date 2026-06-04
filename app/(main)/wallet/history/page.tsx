@@ -30,7 +30,7 @@ export default function WalletHistoryPage() {
         const typeParam = activeTab === 'ALL' ? undefined : activeTab;
         const [from, to] = dates;
 
-        fetchTransactions(typeParam, from, to, currentPage - 1, pageSize);
+        fetchTransactions(typeParam, currentPage - 1, pageSize, from, to);
     }, [activeTab, currentPage, dates, fetchTransactions]);
 
     const handleTabChange = (tab: FilterType) => {
@@ -128,11 +128,8 @@ export default function WalletHistoryPage() {
                         allowClear={false}
                         value={[dayjs(dates[0]), dayjs(dates[1])]}
                         onChange={(values) => {
-                            if (values?.[0] && values?.[1]) {
-                                setDates([
-                                    values[0].format('YYYY-MM-DD'),
-                                    values[1].format('YYYY-MM-DD')
-                                ]);
+                            if (values && values[0] && values[1]) {
+                                setDates([values[0].format('YYYY-MM-DD'), values[1].format('YYYY-MM-DD')]);
                                 setCurrentPage(1);
                             }
                         }}
@@ -170,75 +167,54 @@ export default function WalletHistoryPage() {
                             </thead>
                             <tbody className="divide-y divide-slate-800/40">
                             {transactions && transactions.length > 0 ? (
-                                transactions.map((tx) => {
-                                    let displayType = tx.type;
-                                    if (tx.type === 'DEPOSIT') displayType = 'Nạp tiền';
-                                    else if (tx.type === 'WITHDRAW') displayType = 'Rút tiền';
-                                    else if (tx.type === 'RELEASE') displayType = 'Khớp lệnh mua';
-                                    else if (tx.type === 'TRADE_SELL') displayType = 'Bán chứng khoán';
-                                    else if (tx.type === 'REFUND') displayType = 'Hoàn tiền';
-                                    else if (tx.type === 'RESERVE') displayType = 'Tiền bị khóa';
+                                transactions
+                                    .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                                    .map((tx) => {
+                                        let displayType = tx.type;
+                                        if (tx.type === 'DEPOSIT') displayType = 'Nạp tiền';
+                                        else if (tx.type === 'WITHDRAW') displayType = 'Rút tiền';
+                                        else if (tx.type === 'RELEASE') displayType = 'Khớp lệnh mua';
+                                        else if (tx.type === 'TRADE_SELL') displayType = 'Bán chứng khoán';
+                                        else if (tx.type === 'REFUND') displayType = 'Hoàn tiền';
+                                        else if (tx.type === 'RESERVE') displayType = 'Tiền bị khóa';
 
-                                    const txText = (tx as any).description || "";
-                                    const isFailed = txText.includes('THAT BAI');
-                                    const isPositive = tx.type === 'DEPOSIT' || tx.type === 'TRADE_SELL' || tx.type === 'REFUND';
+                                        const txText = (tx as any).description || "";
+                                        const isFailed = txText.includes('THAT BAI');
+                                        const isPositive = tx.type === 'DEPOSIT' || tx.type === 'TRADE_SELL' || tx.type === 'REFUND';
 
-                                    let textColorClass = 'text-rose-500';
-                                    if (isFailed) {
-                                        textColorClass = 'text-slate-500 line-through';
-                                    } else if (isPositive) {
-                                        textColorClass = 'text-emerald-400';
-                                    }
+                                        return (
+                                            <tr key={tx.id} className="hover:bg-slate-800/20 transition-colors">
+                                                {/* Mã giao dịch */}
+                                                <td className="py-3.5 font-mono text-slate-400 break-all pr-2">{tx.id}</td>
 
-                                    let amountSign = '-';
-                                    if (isFailed) {
-                                        amountSign = '';
-                                    } else if (isPositive) {
-                                        amountSign = '+';
-                                    }
+                                                <td className="py-3.5 text-slate-200 font-medium">{displayType}</td>
 
-                                    const hasPostBalance = tx.postBalance !== undefined && tx.postBalance !== null;
+                                                {/* Chi tiết nội dung */}
+                                                <td className="py-3.5 text-slate-300 break-all pl-2" title={txText}>
+                                                    {txText || "Không có mô tả chi tiết"}
+                                                </td>
 
-                                    let displayReferenceId = tx.referenceId;
-                                    if (!displayReferenceId) {
-                                        const shortType = tx.type ? tx.type.substring(0, 3) : "TX";
-                                        const shortId = tx.id ? tx.id.substring(0, 6).toUpperCase() : "XXXXXX";
-                                        displayReferenceId = `${shortType}-${shortId}`;
-                                    }
+                                                <td className={`py-3.5 text-right font-mono font-bold text-sm ${
+                                                    isFailed ? 'text-slate-500 line-through' : isPositive ? 'text-emerald-400' : 'text-rose-500'
+                                                }`}>
+                                                    {isFailed ? '' : isPositive ? '+' : '-'}{tx.amount.toLocaleString("vi-VN")} đ
+                                                </td>
 
-                                    return (
-                                        <tr key={tx.id} className="hover:bg-slate-800/20 transition-colors">
-                                            {/* Mã giao dịch */}
-                                            <td className="py-3.5 font-mono text-slate-400 break-all pr-2">{tx.id}</td>
+                                                <td className="py-3.5 text-right font-mono font-semibold text-slate-200 text-sm bg-slate-800/5">
+                                                    {tx.postBalance != null ? `${tx.postBalance.toLocaleString("vi-VN")} đ` : '--'}
+                                                </td>
 
-                                            <td className="py-3.5 text-slate-200 font-medium">{displayType}</td>
+                                                {/*  MÃ THAM CHIẾU*/}
+                                                <td className="py-3.5 font-mono text-slate-400 pl-4 break-all pr-2">
+                                                    {tx.referenceId ? tx.referenceId : `${tx.type.substring(0, 3)}-${tx.id.substring(0, 6).toUpperCase()}`}
+                                                </td>
 
-                                            {/* Chi tiết nội dung */}
-                                            <td className="py-3.5 text-slate-300 break-all pl-2" title={txText}>
-                                                {txText || "Không có mô tả chi tiết"}
-                                            </td>
-
-                                            {/* Biến động số dư */}
-                                            <td className={`py-3.5 text-right font-mono font-bold text-sm ${textColorClass}`}>
-                                                {amountSign}{tx.amount.toLocaleString("vi-VN")} đ
-                                            </td>
-
-                                            {/* Số dư khả dụng */}
-                                            <td className="py-3.5 text-right font-mono font-semibold text-slate-200 text-sm bg-slate-800/5">
-                                                {hasPostBalance ? `${tx.postBalance!.toLocaleString("vi-VN")} đ` : '--'}
-                                            </td>
-
-                                            {/* Mã tham chiếu - Đã sửa thành công sang biến đơn giản */}
-                                            <td className="py-3.5 font-mono text-slate-400 pl-4 break-all pr-2">
-                                                {displayReferenceId}
-                                            </td>
-
-                                            <td className="py-3.5 text-right text-slate-500 font-mono pr-2">
-                                                {new Date(tx.createdAt).toLocaleString('vi-VN', {hour12: false})}
-                                            </td>
-                                        </tr>
-                                    );
-                                })
+                                                <td className="py-3.5 text-right text-slate-500 font-mono pr-2">
+                                                    {new Date(tx.createdAt).toLocaleString('vi-VN', {hour12: false})}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
                             ) : (
                                 <tr>
                                     <td colSpan={7} className="text-center py-16 text-slate-500">

@@ -12,7 +12,7 @@ import {
     CloseOutlined,
     CopyOutlined
 } from '@ant-design/icons';
-import {Modal, App} from 'antd';
+import {Modal, message, App} from 'antd';
 
 function WalletPageContent() {
     const { message } = App.useApp();
@@ -29,7 +29,7 @@ function WalletPageContent() {
     useEffect(() => {
         if (isLoggedIn) {
             fetchBalance();
-            fetchTransactions('ALL', undefined, undefined, 0, 3);  // Lấy nhanh 3 transaction cho trang tổng quan
+            fetchTransactions('ALL', 0, 3); // Lấy nhanh 3 transaction cho trang tổng quan
         }
     }, [isLoggedIn, fetchBalance, fetchTransactions]);
 
@@ -38,8 +38,8 @@ function WalletPageContent() {
     const available = balance?.availableBalance ?? balance?.balance ?? 0;
     const reserved = balance?.reservedBalance ?? 0;
 
-    const availablePercent = total > 0 ? Number.parseFloat(((available / total) * 100).toFixed(2)) : 100;
-    const reservedPercent = total > 0 ? Number.parseFloat(((reserved / total) * 100).toFixed(2)) : 0;
+    const availablePercent = total > 0 ? parseFloat(((available / total) * 100).toFixed(2)) : 100;
+    const reservedPercent = total > 0 ? parseFloat(((reserved / total) * 100).toFixed(2)) : 0;
 
     // Hàm xử lý sao chép nhanh
     const handleCopy = (text: string, label: string) => {
@@ -49,8 +49,8 @@ function WalletPageContent() {
 
     // "Gỉa lập TẠO ĐỘ TRỄ" KHI NẠP TIỀN
     const handleConfirmDeposit = () => {
-        const amountNum = Number.parseFloat(depositAmount);
-        if (Number.isNaN(amountNum) || amountNum <= 0) {
+        const amountNum = parseFloat(depositAmount);
+        if (isNaN(amountNum) || amountNum <= 0) {
             message.error("Vui lòng nhập số tiền hợp lệ");
             return;
         }
@@ -68,7 +68,7 @@ function WalletPageContent() {
                     message.success(`Nạp tiền thành công! Đã cộng +${amountNum.toLocaleString()} đ vào ví.`);
 
                     // Đồng bộ lại danh sách giao dịch mới nhất (Hàm deposit trong store đã tự gọi fetchBalance )
-                    fetchTransactions('ALL', undefined, undefined, 0, 3);
+                    fetchTransactions('ALL', 0, 3);
                 }
             } catch (error) {
                 hideLoading();
@@ -197,60 +197,45 @@ function WalletPageContent() {
                         </thead>
                         <tbody className="divide-y divide-slate-800/40">
                         {recentTx.length > 0 ? (
-                                        recentTx.map((tx) => {
-                                            let displayType = tx.type;
-                                            if (tx.type === 'DEPOSIT') displayType = 'Nạp tiền';
-                                            else if (tx.type === 'WITHDRAW') displayType = 'Rút tiền';
-                                            else if (tx.type === 'RELEASE') displayType = 'Khớp lệnh mua';
-                                            else if (tx.type === 'TRADE_SELL') displayType = 'Bán chứng khoán';
-                                            else if (tx.type === 'REFUND') displayType = 'Hoàn tiền';
-                                            else if (tx.type === 'RESERVE') displayType = 'Tiền bị khóa';
+                            recentTx.map((tx) => {
+                                let displayType = tx.type;
+                                if (tx.type === 'DEPOSIT') displayType = 'Nạp tiền';
+                                else if (tx.type === 'WITHDRAW') displayType = 'Rút tiền';
+                                else if (tx.type === 'RELEASE') displayType = 'Khớp lệnh mua';
+                                else if (tx.type === 'TRADE_SELL') displayType = 'Bán chứng khoán';
+                                else if (tx.type === 'REFUND') displayType = 'Hoàn tiền';
+                                else if (tx.type === 'RESERVE') displayType = 'Tiền bị khóa';
 
-                                            const isFailed = tx.description?.includes('THAT BAI') ?? false;
-                                            const isPositive = tx.type === 'DEPOSIT' || tx.type === 'TRADE_SELL' || tx.type === 'REFUND';
+                                const isFailed = tx.description && tx.description.includes('THAT BAI');
+                                const isPositive = tx.type === 'DEPOSIT' || tx.type === 'TRADE_SELL' || tx.type === 'REFUND';
 
-                                            let textColorClass = 'text-rose-500';
-                                            if (isFailed) {
-                                                textColorClass = 'text-slate-500 line-through';
-                                            } else if (isPositive) {
-                                                textColorClass = 'text-emerald-400';
-                                            }
+                                return (
+                                    <tr key={tx.id} className="hover:bg-slate-800/20 transition-colors">
+                                        {/* Mã giao dịch - Chuẩn hiển thị UUID rớt dòng */}
+                                        <td className="py-3.5 font-mono text-slate-400 break-all pr-2">{tx.id}</td>
 
-                                            let amountSign = '-';
-                                            if (isFailed) {
-                                                amountSign = '';
-                                            } else if (isPositive) {
-                                                amountSign = '+';
-                                            }
+                                        {/* Loại GD */}
+                                        <td className="py-3.5 text-slate-200 font-medium">{displayType}</td>
 
-                                            const formattedAmount = tx.amount ? tx.amount.toLocaleString("vi-VN") : "0";
-                                            const formattedDate = tx.createdAt ? new Date(tx.createdAt).toLocaleString('vi-VN', { hour12: false }) : '--';
+                                        {/* Nội dung chi tiết */}
+                                        <td className="py-3.5 text-slate-300 break-all pl-2" title={tx.description}>
+                                            {tx.description || "Không có mô tả chi tiết"}
+                                        </td>
 
-                                            return (
-                                                <tr key={tx.id} className="hover:bg-slate-800/20 transition-colors">
-                                                    {/* Mã giao dịch */}
-                                                    <td className="py-3.5 font-mono text-slate-400 break-all pr-2">{tx.id}</td>
+                                        {/* Biến động số dư */}
+                                        <td className={`py-3.5 text-right font-mono font-bold text-sm ${
+                                            isFailed ? 'text-slate-500 line-through' : isPositive ? 'text-emerald-400' : 'text-rose-500'
+                                        }`}>
+                                            {isFailed ? '' : isPositive ? '+' : '-'}{tx.amount.toLocaleString("vi-VN")} đ
+                                        </td>
 
-                                                    {/* Loại GD */}
-                                                    <td className="py-3.5 text-slate-200 font-medium">{displayType}</td>
-
-                                                    {/* Nội dung chi tiết */}
-                                                    <td className="py-3.5 text-slate-300 break-all pl-2" title={tx.description}>
-                                                        {tx.description || "Không có mô tả chi tiết"}
-                                                    </td>
-
-                                                    {/* Biến động số dư - Đã sạch bóng toán tử lồng nhau */}
-                                                    <td className={`py-3.5 text-right font-mono font-bold text-sm ${textColorClass}`}>
-                                                        {amountSign}{formattedAmount} đ
-                                                    </td>
-
-                                                    {/* Thời gian thực thi */}
-                                                    <td className="py-3.5 text-right text-slate-500 font-mono pr-4">
-                                                        {formattedDate}
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })
+                                        {/* Thời gian thực thi */}
+                                        <td className="py-3.5 text-right text-slate-500 font-mono pr-4">
+                                            {new Date(tx.createdAt).toLocaleString('vi-VN', {hour12: false})}
+                                        </td>
+                                    </tr>
+                                );
+                            })
                         ) : (
                             <tr>
                                 <td colSpan={5} className="text-center py-16 text-slate-500">
@@ -263,7 +248,7 @@ function WalletPageContent() {
                 </div>
             </div>
 
-            {/*  MODAL NẠP TIỀN CHUYỂN KHOẢN TINH GỌN (THEO PHONG CÁCH DARK MODE TRADEX) */}
+            {/* 🛠️ MODAL NẠP TIỀN CHUYỂN KHOẢN TINH GỌN (THEO PHONG CÁCH DARK MODE TRADEX) */}
             <Modal
                 open={isDepositOpen}
                 onCancel={() => setIsDepositOpen(false)}
@@ -291,15 +276,11 @@ function WalletPageContent() {
 
                     {/* Bước 1: Nhập số tiền */}
                     <div className="space-y-1.5">
-                        <label htmlFor="deposit-amount-input" className="text-xs text-slate-400">
-                            1. Nhập số tiền muốn nạp (đ)
-                        </label>
+                        <label className="text-xs text-slate-400">1. Nhập số tiền muốn nạp (đ)</label>
                         <input
-                            id="deposit-amount-input"
                             type="text"
                             value={depositAmount}
-                            //  .replaceAll(/\D/g, '') theo chuẩn ES2021
-                            onChange={(e) => setDepositAmount(e.target.value.replaceAll(/\D/g, ''))}
+                            onChange={(e) => setDepositAmount(e.target.value.replace(/\D/g, ''))}
                             className="w-full bg-[#111c30] border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500 transition text-right"
                         />
                         <div className="flex gap-1.5 justify-end">
@@ -309,7 +290,7 @@ function WalletPageContent() {
                                     onClick={() => setDepositAmount(val)}
                                     className="text-[10px] bg-[#1a2436] border border-slate-800/80 px-2 py-1 rounded text-slate-400 hover:text-white hover:bg-slate-700 transition font-mono"
                                 >
-                                    +{Number.parseInt(val).toLocaleString()}
+                                    +{parseInt(val).toLocaleString()}
                                 </button>
                             ))}
                         </div>
@@ -321,7 +302,7 @@ function WalletPageContent() {
                             {/* Fake QR Tĩnh */}
                             <div
                                 className="w-20 h-20 bg-white rounded-lg p-1.5 flex items-center justify-center flex-shrink-0 select-none">
-                            <img
+                                <img
                                     src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=STK:123456789999|NH:Vietcombank|ND:TRADEX_NAP_TIEN`}
                                     alt="QR Chuyển khoản"
                                     className="w-full h-full"
