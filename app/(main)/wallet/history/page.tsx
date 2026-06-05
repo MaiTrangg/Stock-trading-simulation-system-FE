@@ -30,7 +30,8 @@ export default function WalletHistoryPage() {
         const typeParam = activeTab === 'ALL' ? undefined : activeTab;
         const [from, to] = dates;
 
-        fetchTransactions(typeParam, currentPage - 1, pageSize, from, to);
+        // Truyền tham số chuẩn hóa theo cấu trúc xếp cuối của store
+        fetchTransactions(typeParam, from, to, currentPage - 1, pageSize);
     }, [activeTab, currentPage, dates, fetchTransactions]);
 
     const handleTabChange = (tab: FilterType) => {
@@ -128,7 +129,7 @@ export default function WalletHistoryPage() {
                         allowClear={false}
                         value={[dayjs(dates[0]), dayjs(dates[1])]}
                         onChange={(values) => {
-                            if (values && values[0] && values[1]) {
+                            if (values?.[0] && values?.[1]) {
                                 setDates([values[0].format('YYYY-MM-DD'), values[1].format('YYYY-MM-DD')]);
                                 setCurrentPage(1);
                             }
@@ -178,9 +179,25 @@ export default function WalletHistoryPage() {
                                         else if (tx.type === 'REFUND') displayType = 'Hoàn tiền';
                                         else if (tx.type === 'RESERVE') displayType = 'Tiền bị khóa';
 
-                                        const txText = (tx as any).description || "";
+                                        const txText = tx.description || "";
                                         const isFailed = txText.includes('THAT BAI');
                                         const isPositive = tx.type === 'DEPOSIT' || tx.type === 'TRADE_SELL' || tx.type === 'REFUND';
+
+                                        // Tách toán tử 3 ngôi lồng nhau cho Class màu sắc số tiền
+                                        let amountColorClass = 'text-rose-500';
+                                        if (isFailed) {
+                                            amountColorClass = 'text-slate-500 line-through';
+                                        } else if (isPositive) {
+                                            amountColorClass = 'text-emerald-400';
+                                        }
+
+                                        // Tách toán tử 3 ngôi lồng nhau định dạng dấu hiển thị (+ / -)
+                                        let signPrefix = '-';
+                                        if (isFailed) {
+                                            signPrefix = '';
+                                        } else if (isPositive) {
+                                            signPrefix = '+';
+                                        }
 
                                         return (
                                             <tr key={tx.id} className="hover:bg-slate-800/20 transition-colors">
@@ -194,17 +211,15 @@ export default function WalletHistoryPage() {
                                                     {txText || "Không có mô tả chi tiết"}
                                                 </td>
 
-                                                <td className={`py-3.5 text-right font-mono font-bold text-sm ${
-                                                    isFailed ? 'text-slate-500 line-through' : isPositive ? 'text-emerald-400' : 'text-rose-500'
-                                                }`}>
-                                                    {isFailed ? '' : isPositive ? '+' : '-'}{tx.amount.toLocaleString("vi-VN")} đ
+                                                <td className={`py-3.5 text-right font-mono font-bold text-sm ${amountColorClass}`}>
+                                                    {signPrefix}{tx.amount.toLocaleString("vi-VN")} đ
                                                 </td>
 
                                                 <td className="py-3.5 text-right font-mono font-semibold text-slate-200 text-sm bg-slate-800/5">
-                                                    {tx.postBalance != null ? `${tx.postBalance.toLocaleString("vi-VN")} đ` : '--'}
+                                                    {tx.postBalance !== null && tx.postBalance !== undefined ? `${tx.postBalance.toLocaleString("vi-VN")} đ` : '--'}
                                                 </td>
 
-                                                {/*  MÃ THAM CHIẾU*/}
+                                                {/* MÃ THAM CHIẾU */}
                                                 <td className="py-3.5 font-mono text-slate-400 pl-4 break-all pr-2">
                                                     {tx.referenceId ? tx.referenceId : `${tx.type.substring(0, 3)}-${tx.id.substring(0, 6).toUpperCase()}`}
                                                 </td>
@@ -237,3 +252,5 @@ export default function WalletHistoryPage() {
         </div>
     );
 }
+
+
