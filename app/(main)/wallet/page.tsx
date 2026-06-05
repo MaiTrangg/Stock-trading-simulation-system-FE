@@ -207,11 +207,20 @@ function WalletPageContent() {
                                 const isFailed = tx?.description?.includes('THAT BAI');
                                 const isPositive = tx.type === 'DEPOSIT' || tx.type === 'TRADE_SELL' || tx.type === 'REFUND';
 
+                                // Tách toán tử 3 ngôi quản lý class màu sắc chữ
                                 let amountColorClass = 'text-rose-500';
                                 if (isFailed) {
                                     amountColorClass = 'text-slate-500 line-through';
                                 } else if (isPositive) {
                                     amountColorClass = 'text-emerald-400';
+                                }
+
+                                // Tách độc lập toán tử 3 ngôi lồng nhau hiển thị ký tự đầu (+ / -) theo yêu cầu Sonar
+                                let signPrefix = '-';
+                                if (isFailed) {
+                                    signPrefix = '';
+                                } else if (isPositive) {
+                                    signPrefix = '+';
                                 }
 
                                 return (
@@ -222,7 +231,7 @@ function WalletPageContent() {
                                             {tx.description || "Không có mô tả chi tiết"}
                                         </td>
                                         <td className={`py-3.5 text-right font-mono font-bold text-sm ${amountColorClass}`}>
-                                            {isFailed ? '' : isPositive ? '+' : '-'}{tx.amount.toLocaleString("vi-VN")} đ
+                                            {signPrefix}{tx.amount.toLocaleString("vi-VN")} đ
                                         </td>
                                         <td className="py-3.5 text-right text-slate-500 font-mono pr-4">
                                             {new Date(tx.createdAt).toLocaleString('vi-VN', {hour12: false})}
