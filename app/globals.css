@@ -211,3 +211,6 @@ body {
 .bloomberg-timeline .ant-timeline-item-content {
   color: #94a3b8 !important;
 }
+.search-input-portfolio .ant-input {
+  width: 160px !important;
+}

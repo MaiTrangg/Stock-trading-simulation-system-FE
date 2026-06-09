@@ -1,32 +1,10 @@
 
 "use client";
 
-import React, {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
-
+import React, { createContext, useState, useContext, useCallback, useEffect } from "react";
 import api from "@/lib/axios";
 import { useWebSocket } from "@/contexts/WebSocketContext";
-
-/* =========================
-   TYPES
-========================= */
-
-export interface Holding {
-    stockId: string;
-    symbol: string;
-    name: string;
-    totalQuantity: number;
-    lockedQuantity: number;
-    availableQuantity: number;
-    avgPrice: number;
-    currentPrice: number;
-    value: number;
-}
+import { Holding } from "@/hooks/usePortfolio";
 
 export interface PortfolioSummary {
     totalMarketValue: number;
@@ -36,57 +14,53 @@ export interface PortfolioSummary {
     totalQuantity: number;
 }
 
+export interface PortfolioTransaction {
+    id: string;
+    stockId: string;
+    symbol: string;
+    name: string;
+    quantity: number;
+    type: "TRADE_BUY" | "TRADE_SELL";
+    referenceId: string;
+    createdAt: string;
+}
+
 interface PortfolioContextType {
     holdings: Holding[];
     summary: PortfolioSummary | null;
+    transactions: PortfolioTransaction[];
     loading: boolean;
+    txLoading: boolean;
     isPnLPositive: boolean;
     refetch: () => Promise<void>;
+    fetchTransactions: (from?: string, to?: string, type?: string) => Promise<void>;
 }
-
-/* =========================
-   CONTEXT
-========================= */
 
 const PortfolioContext = createContext<PortfolioContextType | null>(null);
 
-/* =========================
-   HOOK
-========================= */
-
 export const usePortfolioContext = () => {
     const ctx = useContext(PortfolioContext);
-    if (!ctx) throw new Error(
-        "usePortfolioContext must be used inside PortfolioProvider"
-    );
+    if (!ctx) throw new Error("usePortfolioContext must be used inside PortfolioProvider");
     return ctx;
 };
 
-/* =========================
-   PROVIDER
-========================= */
-
-export function PortfolioProvider({
-                                      userId,
-                                      children,
-                                  }: {
-    userId: string;
-    children: React.ReactNode;
-}) {
-    // 1. Lấy clientRef và isConnected từ WebSocketContext
-    //    clientRef: cái hộp chứa STOMP client, luôn trỏ đến giá trị mới nhất
-    //    isConnected: boolean, thay đổi → trigger re-render → useEffect chạy lại
+export function PortfolioProvider({ userId, children }: { userId: string; children: React.ReactNode }) {
     const { clientRef, isConnected } = useWebSocket();
-
-    // 2. Khai báo state TRƯỚC khi dùng trong useEffect và useCallback
     const [holdings, setHoldings] = useState<Holding[]>([]);
     const [summary, setSummary] = useState<PortfolioSummary | null>(null);
+    const [transactions, setTransactions] = useState<PortfolioTransaction[]>([]);
     const [loading, setLoading] = useState(false);
+    const [txLoading, setTxLoading] = useState(false);
 
-    // 3. Khai báo fetchPortfolio TRƯỚC useEffect dùng nó
-    const fetchPortfolio = useCallback(async () => {
+    const [currentFilters, setCurrentFilters] = useState<{from?: string; to?: string; type?: string}>({
+        from:undefined ,
+        to: undefined,
+        type: "ALL"
+    });
+
+    const fetchPortfolio = useCallback(async (silent = false) => {
         if (!userId) return;
-        setLoading(true);
+        if (!silent) setLoading(true);
         try {
             const [holdingsRes, summaryRes] = await Promise.all([
                 api.get("/api/portfolio/holdings"),
@@ -101,46 +75,62 @@ export function PortfolioProvider({
         }
     }, [userId]);
 
-    // 4. Fetch lần đầu khi mount
+    const fetchTransactions = useCallback(async (from?: string, to?: string, type?: string, silent = false) => {
+        if (!userId) return;
+        if (!silent) setTxLoading(true);
+        try {
+            setCurrentFilters({ from, to, type });
+            const params = new URLSearchParams();
+            if (from) params.append("from", from);
+            if (to) params.append("to", to);
+            if (type && type !== "ALL") params.append("type", type);
+
+            const res = await api.get(`/api/portfolio/transactions?${params.toString()}`);
+            setTransactions(res.data.data || []);
+        } catch (err) {
+            console.error("Failed to fetch portfolio transactions", err);
+        } finally {
+            setTxLoading(false);
+        }
+    }, [userId]);
+
     useEffect(() => {
         fetchPortfolio();
-    }, [fetchPortfolio]);
+        fetchTransactions("2026-04-29T00:00:00");
+    }, [fetchPortfolio, fetchTransactions]);
 
-    // 5. Subscribe WebSocket realtime
-    //    Chỉ chạy khi isConnected = true → đảm bảo client đã connected
-    //    Đọc clientRef.current BÊN TRONG effect → luôn lấy giá trị mới nhất
-    //    Không dùng clientRef trong deps vì ref không trigger re-render
     useEffect(() => {
         const client = clientRef.current;
         if (!client || !isConnected || !userId) return;
 
-        const sub = client.subscribe(
-            `/topic/portfolio/${userId}`,
-            (msg) => {
-                if (!msg.body) return;
-                try {
-                    // BE push summary mới → cập nhật trực tiếp, không cần refetch
-                    setSummary(JSON.parse(msg.body));
-                } catch {
-                    // Parse lỗi → fallback refetch toàn bộ
-                    fetchPortfolio();
-                }
-            }
-        );
+        const sub = client.subscribe(`/topic/portfolio/${userId}`, (msg) => {
+            if (!msg.body) return;
+            try {
+                setSummary(JSON.parse(msg.body));
+                fetchPortfolio(true);
 
-        // Cleanup: hủy subscription khi unmount hoặc deps thay đổi
+                fetchTransactions(currentFilters.from, currentFilters.to, currentFilters.type, true);
+            } catch (err) {
+                console.error("Error processing websocket message", err); // Fix SonarQube Code Smell
+                fetchPortfolio(true);
+                fetchTransactions(currentFilters.from, currentFilters.to, currentFilters.type, true);
+            }
+        });
         return () => sub.unsubscribe();
-    }, [isConnected, userId, fetchPortfolio]);
-    // isConnected đổi false→true khi reconnect → effect chạy lại → subscribe lại ✓
+// Thêm currentFilters vào mảng dependency để useEffect luôn nhận được bộ lọc mới nhất
+    }, [isConnected, userId, fetchPortfolio, fetchTransactions, currentFilters]);
 
     return (
         <PortfolioContext.Provider
             value={{
                 holdings,
                 summary,
+                transactions,
                 loading,
+                txLoading,
                 isPnLPositive: (summary?.totalPnL ?? 0) >= 0,
-                refetch: fetchPortfolio,
+                refetch: () => fetchPortfolio(false),
+                fetchTransactions,
             }}
         >
             {children}
